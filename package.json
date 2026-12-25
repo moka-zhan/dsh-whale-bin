@@ -1,12 +1,12 @@
 {
   "name": "dsh-session-delete",
-  "version": "1.1.0-rc.2",
+  "version": "1.1.0-rc.3",
   "private": true,
   "license": "MIT",
   "scripts": {
     "test": "node --test session-delete.test.mjs"
   },
-  "description": "Whale Bin · 鲸鱼回收站 | Drag, batch and restore local Harness conversations.",
+  "description": "Whale Bin · 小鲸鱼回收站 | Drag, batch and restore local Harness conversations.",
   "type": "module",
   "main": "./index.js",
   "exports": {

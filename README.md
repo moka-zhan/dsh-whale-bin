@@ -1,16 +1,16 @@
-<p align="center"><img src="./whale-bin.png" width="100%" alt="Whale Bin · 鲸鱼回收站"></p>
+<p align="center"><img src="./whale-bin.png" width="100%" alt="Whale Bin · 小鲸鱼回收站"></p>
 
 <p align="center"><b>简体中文</b>　·　<a href="./README.en.md">English</a></p>
 
 <p align="center">
   <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2669b5"></a>
-  <img alt="main 1.1.0-rc.2" src="https://img.shields.io/badge/main-1.1.0--rc.2-2669b5">
+  <img alt="main 1.1.0-rc.3" src="https://img.shields.io/badge/main-1.1.0--rc.3-2669b5">
   <img alt="Harness 0.3.0-rc.4" src="https://img.shields.io/badge/Harness-0.3.0--rc.4-118572">
 </p>
 
 # 把对话拖给鲸鱼，想找回时双击它。
 
-鲸鱼回收站为 DeepSeek Harness 添加了一个本地回收站。双击小鲸鱼，就能在同一个窗口里管理已归档和已删除的对话。这是一个非官方社区插件，适用于默认 JSONL 存储。
+小鲸鱼回收站为 DeepSeek Harness 添加了一个本地回收站。双击小鲸鱼，就能在同一个窗口里管理已归档和已删除的对话。这是一个非官方社区插件，适用于默认 JSONL 存储。
 
 > [!IMPORTANT]
 > 父对话和关联子任务会一起移入回收站。永久删除后无法通过插件恢复。批量操作可能只完成一部分，请核对结果。
@@ -29,7 +29,7 @@
 
 ## 检查更新
 
-右键鲸鱼 → **检查更新**。点击时才访问 GitHub，检查主分支版本（包括候选版）。建议安装时使用仓库地址加 `#` 和完整的 40 位提交号。宿主支持且检测到新版时，会显示 **立即更新**。先完成运行中的任务并备份数据。更新交给 Harness 处理，期间可能自动卸载并重装插件，完成后请重启核对版本。
+打开「插件 → 小鲸鱼回收站」，点击「卸载」左侧的 **检查更新**。点击时才访问 GitHub，检查主分支版本（包括候选版）。建议安装时使用仓库地址加 `#` 和完整的 40 位提交号。宿主支持且检测到新版时，会显示 **立即更新**。先完成运行中的任务并备份数据。更新交给 Harness 处理，期间可能自动卸载并重装插件，完成后请重启核对版本。
 
 未固定提交、使用本地链接或宿主不支持时，请复制菜单中的新版地址，按下方教程手动切换。若网络无法访问 GitHub，请稍后重试，无需卸载。
 
@@ -49,7 +49,7 @@
    ```
 
 3. **完全退出 Harness，再重新打开。** Windows 用户请点右下角时钟旁的「∧」，右键 Harness 图标，选择「退出」。只关窗口可能仍在后台运行。
-4. 在插件管理页启用「鲸鱼回收站」。**双击鲸鱼**打开回收站，单击不会弹窗。
+4. 在插件管理页启用「小鲸鱼回收站」。**双击鲸鱼**打开回收站，单击不会弹窗。
 5. 新建一条临时对话，等任务结束后切到新对话。把临时对话拖给鲸鱼，重启 Harness，再双击鲸鱼恢复这条对话，检查内容是否完整。
 
 ## 安装常见问题
@@ -72,11 +72,11 @@
 
 **为什么目录名和仓库名不一样？**
 
-`dsh-session-delete` 是内部包名，`dsh-whale-bin` 是 GitHub 仓库名，插件管理页显示「鲸鱼回收站」。无需改名。
+`dsh-session-delete` 是内部包名，`dsh-whale-bin` 是 GitHub 仓库名，插件管理页显示「小鲸鱼回收站」。无需改名。
 
 ## 更新
 
-本项目由 Moka Zhan 维护。GitHub 的 main 分支提供当前源码，Releases 保留各次发布的快照。插件管理页显示「鲸鱼回收站 / Whale Bin」，内部包名沿用 dsh-session-delete，避免与本地安装冲突。请勿同时安装两个版本。
+本项目由 Moka Zhan 维护。GitHub 的 main 分支提供当前源码，Releases 保留各次发布的快照。插件管理页显示「小鲸鱼回收站 / Whale Bin」，内部包名沿用 dsh-session-delete，避免与本地安装冲突。请勿同时安装两个版本。
 
 更新前退出 Harness 并备份数据。使用本地链接的用户可以替换原链接目标内的插件文件，再重启 Harness。插件本身不会后台下载代码。回收站与鲸鱼偏好沿用原数据位置。
 

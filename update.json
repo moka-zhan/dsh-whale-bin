@@ -1,17 +1,17 @@
 {
-  "version": "1.1.0-rc.2",
+  "version": "1.1.0-rc.3",
   "files": {
     "icon.svg": "b4fdabd2e06969a1316ea49d86a524da889deb1672dd82de6df82fbe00858306",
-    "index.js": "4365166b4da2609963943114e5e107b9377c210ac5a93319bcddf9cedfef7c45",
-    "package.json": "7a8189f93db550fd1fe54c1b36995a6a6978f041fb8f3278c4653f69dec49a35",
-    "README.md": "ff2b6a2cd4b04e07db8801bebde31241b63f968d1fc9b3a5f4401ac664391d00",
+    "index.js": "43d993c3e01f955ab31975f95820ff432815851256bcf96b1bd6effd5b438364",
+    "package.json": "5a6f35405fc525cf85bbf0fe307da17a86c23c8bc52964697a32f858a343dc12",
+    "README.md": "da0a0f1765bf7c0766943348796de2ae7c4c2755b6bc60d56175a6c2d2911d16",
     "session-delete.test.mjs": "7079d46beff4ae2dffa1aa3fb95175da4e91d5a93d3a217406f0546de22bd594",
     ".gitignore": "bef1ebc7a07cd90f5e4c780dbc54d77abeb3a795b9fcf41da1394f121958923e",
-    "client.js": "d82276719b229cd682baa5ec7ad28cf50f717197977cdf6bfb5eb60a815929d2",
+    "client.js": "c24962ec9ca7eb9c564de151b8db50645ef8b53bb59d750123301f3846b2d523",
     "cordis.patch.yml": "61c3beb30ff281591a0791a5fb3f5bd41fb1b2e052b5014f879c926c7eba2c06",
     "LICENSE": "27ff3d00243293364e6af39af3c1c53dd00f40ed347e2bd73ac2865664499952",
     "whale.svg": "655b80f171fcfc9253d9dad9e5b6ab705a96107f57c8ed8a622d12b023fc4f98",
-    "locale/zh.json": "e37f9fddbd01705e7afbfd9e4a84523903b339938022fc9f142edcc1d439acf2",
+    "locale/zh.json": "199500785ab820893b28180c879edffabf633fd4438f602bab6ae28ed47fbb7c",
     "locale/en.json": "100857e114a172b99f99a7eb7fa618d9c752f3a81fa82f56294859c4456a89e8"
   }
 }
