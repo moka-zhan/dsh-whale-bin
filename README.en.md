@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2669b5"></a>
-  <img alt="main 1.1.0-rc.5" src="https://img.shields.io/badge/main-1.1.0--rc.5-2669b5">
+  <img alt="main 1.1.0-rc.6" src="https://img.shields.io/badge/main-1.1.0--rc.6-2669b5">
   <img alt="Harness 0.3.0-rc.4" src="https://img.shields.io/badge/Harness-0.3.0--rc.4-118572">
 </p>
 
@@ -26,7 +26,7 @@ Whale Bin adds a local recycle bin to DeepSeek Harness. Browse archived and dele
 
 ## Check for updates
 
-Open the enabled plugin’s details and select **检查更新** beside Uninstall. Harness checks configured markets for compatible updates pinned to this repository. Only selecting **改查 GitHub** contacts GitHub to check the main branch, including release candidates. For installations pinned to a full Git commit, compatible hosts can show **立即更新**. Back up first and finish running tasks. The host may remove and reinstall the plugin during the update. Restart and verify the version. If unsupported, copy the displayed URL and reinstall manually. GitHub access is required.
+Open the enabled plugin’s details and select **检查更新** beside Uninstall. No market plugin is required. This reads `update.json` directly from GitHub main, including release candidates. For newer versions it resolves the Git commit and checks its manifest, package name, version and package.json hash. For installations pinned to a full Git commit, compatible hosts can show **立即更新**. Back up first and finish running tasks. The host may remove and reinstall the plugin during the update. Restart and verify the version. If unsupported, copy the displayed URL and reinstall manually. GitHub access is required.
 
 ## Optional trash cleanup
 

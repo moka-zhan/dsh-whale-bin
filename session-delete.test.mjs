@@ -192,61 +192,30 @@ for(const mode of ['restore','conflict','purge','busy','duplicate','extra','expi
  })
 }
 
-test('更新检查只接受同一插件、固定提交，按数字比较候选版',async t=>{
+import {createHash} from 'node:crypto'
+test('无市场 · 直接读取清单并核对固定提交和包身份',async t=>{
   let route
   apply({effect:f=>{const stop=f();if(typeof stop==='function')t.after(stop)},connection:{fetch:{register:r=>{route=r}}}})
-  const sha='a'.repeat(40)
-  let version='1.1.0-rc.10',name='dsh-session-delete'
+  const sha='a'.repeat(40),raw='https://raw.githubusercontent.com/moka-zhan/dsh-whale-bin/'
+  let version='1.1.0-rc.10',name='dsh-session-delete',bad=false,refs=true,calls=0
   t.mock.method(globalThis,'fetch',async url=>{
-    if(url==='https://api.github.com/repos/moka-zhan/dsh-whale-bin/commits/main')return Response.json({sha})
-    assert.equal(url,'https://raw.githubusercontent.com/moka-zhan/dsh-whale-bin/'+sha+'/package.json')
-    return Response.json({version,name})
+    calls++
+    const pkg=JSON.stringify({name,version})
+    if(url===raw+'main/update.json'||url===raw+sha+'/update.json')
+      return Response.json({version,files:{'package.json':createHash('sha256').update(pkg).digest('hex')}})
+    if(url===raw+sha+'/package.json')return new Response(bad?'{}':pkg)
+    assert.equal(url,'https://github.com/moka-zhan/dsh-whale-bin.git/info/refs?service=git-upload-pack')
+    return new Response(refs?'001e# service=git-upload-pack\n00000159'+sha+' HEAD\0multi_ack symref=HEAD:refs/heads/main agent=git\n':'')
   })
   const check=async()=> (await route.fetch({json:async()=>({action:'checkUpdate'})})).json()
-  assert.equal((await check()).value.newer,true)
-  version='1.1.0-rc.1'
+  assert.deepEqual((await check()).value,{version,sha,newer:true})
+  bad=true
+  assert.match((await check()).error.details.reason,/不一致/)
+  bad=false;name='other'
+  assert.match((await check()).error.details.reason,/名称/)
+  refs=false
+  assert.match((await check()).error.details.reason,/main/)
+  calls=0;version='1.1.0-rc.1'
   assert.equal((await check()).value.newer,false)
-  version='1.1.0'
-  assert.equal((await check()).value.newer,true)
-  name='other'
-  assert.equal((await check()).ok,false)
-})
-
-test('更新检查在 Raw 不可用时读取同一提交，保留失败原因',async t=>{
-  let route,limited=false,fail=false
-  apply({effect:f=>{const stop=f();if(typeof stop==='function')t.after(stop)},connection:{fetch:{register:r=>{route=r}}}})
-  const sha='b'.repeat(40)
-  t.mock.method(globalThis,'fetch',async (url,opts)=>{
-    if(limited)return new Response(null,{status:429})
-    if(url.endsWith('/commits/main'))throw Error('offline')
-    if(url.endsWith('/git/ref/heads/main'))return Response.json({object:{sha}})
-    if(url.startsWith('https://raw.githubusercontent.com/'))return new Response(null,{status:502})
-    assert.ok(url.endsWith('/contents/package.json?ref='+sha))
-    assert.equal(opts.headers.Accept,'application/vnd.github.raw+json')
-    return fail?new Response(null,{status:403}):Response.json({name:'dsh-session-delete',version:'1.1.0-rc.5'})
-  })
-  const check=async()=> (await route.fetch({json:async()=>({action:'checkUpdate'})})).json()
-  assert.deepEqual((await check()).value,{version:'1.1.0-rc.5',sha,newer:false})
-  fail=true
-  assert.match((await check()).error.details.reason,/Raw.*502.*API.*403/)
-  limited=true
-  assert.match((await check()).error.details.reason,/429.*请求受限/)
-})
-
-test('市场区分无更新、未收录、查询失败和可用更新',async()=>{
-  const src=readFileSync(new URL('./client.js',import.meta.url),'utf8')
-  const check=new Function('market','NS',src.slice(src.indexOf('async function marketUpdate'),src.indexOf('function installWhale'))+';return marketUpdate()')
-  const name='dsh-session-delete',sha='a'.repeat(40)
-  const v={version:'1.1.0-rc.9',update:false,compatibility:{compatible:true},install:{spec:'github:moka-zhan/dsh-whale-bin#'+sha}}
-  let entries=[{name,versions:[v]}]
-  const market={listIndexes:async()=>({ok:true,value:[{url:'test'}]}),search:async()=>({ok:true,value:{entries}})}
-  assert.match((await check(market,name)).message,/暂无可用更新/)
-  v.update=true
-  assert.equal((await check(market,name)).sha,sha)
-  v.install.spec='github:other/repo#'+sha
-  assert.match((await check(market,name)).message,/在插件市场完成/)
-  entries=[]
-  assert.match((await check(market,name)).message,/未找到/)
-  market.search=async()=>({ok:false})
-  assert.match((await check(market,name)).message,/查询失败/)
+  assert.equal(calls,1)
 })

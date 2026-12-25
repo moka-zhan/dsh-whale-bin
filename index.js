@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, lstat, realpath, mkdtemp, rmdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -623,51 +623,44 @@ async function performDelete(ctx, sessionId, title) {
 /**
  * @param {import('@deepseek-ai/cordis').Context} ctx
  */
-const CURRENT_VERSION='1.1.0-rc.5'
+const CURRENT_VERSION='1.1.0-rc.6'
 const releaseParts=v=>{
   const m=typeof v==='string'&&/^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$/.exec(v)
   if(!m)throw Error('版本号格式无效')
   return [...m.slice(1,4).map(Number),m[4]===undefined?Infinity:Number(m[4])]
 }
 async function checkUpdate(){
-  const api='https://api.github.com/repos/moka-zhan/dsh-whale-bin'
-  const get=async (url,stage,raw=false)=>{
-    const headers={'User-Agent':'dsh-whale-bin'}
-    if(raw)headers.Accept='application/vnd.github.raw+json'
+  const raw='https://raw.githubusercontent.com/moka-zhan/dsh-whale-bin/'
+  async function read(url,label){
     let r
-    try{r=await fetch(url,{headers,redirect:'error',signal:AbortSignal.timeout(6000)})}
-    catch(e){
-      const code=e.cause?.code
-      const why=e.name==='TimeoutError'?'连接超时':/^(?:E[A-Z_]+|UND_ERR_[A-Z_]+)$/.test(code||'')?code:'连接失败'
-      throw Error(stage+' · '+why)
-    }
-    if(!r.ok){
-      const limited=r.status===429||r.headers.get('x-ratelimit-remaining')==='0'
-      throw Error(stage+' · HTTP '+r.status+(limited?'（请求受限）':''))
-    }
-    try{return await r.json()}catch{throw Error(stage+' · 响应格式异常')}
+    try{
+      r=await fetch(url,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(20000)})
+      if(r.ok)return await r.text()
+    }catch{throw Error(label+' · 连接失败或超时')}
+    throw Error(label+' · HTTP '+r.status)
   }
-  let commit
-  try{commit=await get(api+'/commits/main','GitHub 提交')}
-  catch(e){
-    if(/HTTP 4|请求受限/.test(e.message))throw e
-    commit=await get(api+'/git/ref/heads/main','GitHub 分支').then(r=>r?.object)
-  }
-  const sha=commit?.sha
-  if(!/^[0-9a-f]{40}$/.test(sha))throw Error('提交编号无效')
-  let pkg
-  try{pkg=await get('https://raw.githubusercontent.com/moka-zhan/dsh-whale-bin/'+sha+'/package.json','GitHub Raw')}
-  catch(e){
-    try{pkg=await get(api+'/contents/package.json?ref='+sha,'GitHub API',true)}
-    catch(second){throw Error(e.message+'；'+second.message)}
-  }
-  const {name,version}=pkg||{}
-  if(name!=='dsh-session-delete')throw Error('插件名称不匹配')
+  const manifest=await read(raw+'main/update.json','版本清单')
+  let data
+  try{data=JSON.parse(manifest)}catch{throw Error('版本清单格式错误')}
+  const version=data?.version
   const a=releaseParts(version),b=releaseParts(CURRENT_VERSION)
   const first=a.findIndex((n,i)=>n!==b[i])
-  return {version,sha,newer:first>=0&&a[first]>b[first]}
+  const newer=first>=0&&a[first]>b[first]
+  const hash=data?.files?.['package.json']
+  if(!/^[0-9a-f]{64}$/.test(hash))throw Error('清单缺少包校验值')
+  if(!newer)return {version,newer:false}
+  const refs=await read('https://github.com/moka-zhan/dsh-whale-bin.git/info/refs?service=git-upload-pack','Git 提交')
+  const sha=refs.match(/^[a-f0-9]{4}([a-f0-9]{40}) refs\/heads\/main(?:\n|\0|$)/m)?.[1]||
+    refs.match(/0000[a-f0-9]{4}([a-f0-9]{40}) HEAD\0[^\n]* symref=HEAD:refs\/heads\/main(?: |\n|$)/)?.[1]
+  if(!sha)throw Error('无法确认 main 提交')
+  const [pinned,pkg]=await Promise.all([read(raw+sha+'/update.json','提交清单'),read(raw+sha+'/package.json','插件信息')])
+  if(pinned!==manifest||createHash('sha256').update(pkg).digest('hex')!==hash)
+    throw Error('版本清单与提交不一致，请稍后重试')
+  let meta
+  try{meta=JSON.parse(pkg)}catch{throw Error('插件信息格式错误')}
+  if(meta?.name!=='dsh-session-delete'||meta.version!==version)throw Error('插件名称或版本不匹配')
+  return {version,sha,newer}
 }
-
 export function apply(ctx) {
   const inFlight = new Map()
 
