@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2669b5"></a>
-  <img alt="main 1.1.0-rc.1" src="https://img.shields.io/badge/main-1.1.0--rc.1-2669b5">
+  <img alt="main 1.1.0-rc.2" src="https://img.shields.io/badge/main-1.1.0--rc.2-2669b5">
   <img alt="Harness 0.3.0-rc.4" src="https://img.shields.io/badge/Harness-0.3.0--rc.4-118572">
 </p>
 
@@ -23,6 +23,10 @@ Whale Bin adds a local recycle bin to DeepSeek Harness. Browse archived and dele
 | Double-click the whale | Search archived or deleted chats and restore selected items. A single click does nothing. |
 | Select 批量 in the workspace header | Select chats, then click a row’s trash icon to review the list or drag a selected row to the whale. |
 | Right-click the whale | Change its size, direction and notifications. Drag the whale to reposition it. |
+
+## Check for updates
+
+Right-click the whale and select **检查更新**. This contacts GitHub only on request to check the main branch, including release candidates. For installations pinned to a full Git commit, compatible hosts can show **立即更新**. Back up first and finish running tasks. The host may remove and reinstall the plugin during the update. Restart and verify the version. If unsupported, copy the displayed URL and reinstall manually. GitHub access is required.
 
 ## Optional trash cleanup
 

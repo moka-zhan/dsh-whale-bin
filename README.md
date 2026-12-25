@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2669b5"></a>
-  <img alt="main 1.1.0-rc.1" src="https://img.shields.io/badge/main-1.1.0--rc.1-2669b5">
+  <img alt="main 1.1.0-rc.2" src="https://img.shields.io/badge/main-1.1.0--rc.2-2669b5">
   <img alt="Harness 0.3.0-rc.4" src="https://img.shields.io/badge/Harness-0.3.0--rc.4-118572">
 </p>
 
@@ -26,6 +26,12 @@
 | 拖动鲸鱼 | 移动位置，单击不会打开面板 |
 
 **删除父对话会同时处理关联子任务。** 批量操作逐条执行，可能只有部分成功。永久删除无法通过插件撤销。归档中的永久删除先移入回收站，再清除对应记录。
+
+## 检查更新
+
+右键鲸鱼 → **检查更新**。点击时才访问 GitHub，检查主分支版本（包括候选版）。建议安装时使用仓库地址加 `#` 和完整的 40 位提交号。宿主支持且检测到新版时，会显示 **立即更新**。先完成运行中的任务并备份数据。更新交给 Harness 处理，期间可能自动卸载并重装插件，完成后请重启核对版本。
+
+未固定提交、使用本地链接或宿主不支持时，请复制菜单中的新版地址，按下方教程手动切换。若网络无法访问 GitHub，请稍后重试，无需卸载。
 
 ## 可选的自动清理
 

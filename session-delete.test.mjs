@@ -191,3 +191,23 @@ for(const mode of ['restore','conflict','purge','busy','duplicate','extra','expi
   assert.equal((await call({action:'list'})).value.length,0)
  })
 }
+
+test('更新检查只接受同一插件、固定提交，按数字比较候选版',async t=>{
+  let route
+  apply({effect:f=>{const stop=f();if(typeof stop==='function')t.after(stop)},connection:{fetch:{register:r=>{route=r}}}})
+  const sha='a'.repeat(40)
+  let version='1.1.0-rc.10',name='dsh-session-delete'
+  t.mock.method(globalThis,'fetch',async url=>{
+    if(url==='https://api.github.com/repos/moka-zhan/dsh-whale-bin/commits/main')return Response.json({sha})
+    assert.equal(url,'https://raw.githubusercontent.com/moka-zhan/dsh-whale-bin/'+sha+'/package.json')
+    return Response.json({version,name})
+  })
+  const check=async()=> (await route.fetch({json:async()=>({action:'checkUpdate'})})).json()
+  assert.equal((await check()).value.newer,true)
+  version='1.1.0-rc.1'
+  assert.equal((await check()).value.newer,false)
+  version='1.1.0'
+  assert.equal((await check()).value.newer,true)
+  name='other'
+  assert.equal((await check()).ok,false)
+})

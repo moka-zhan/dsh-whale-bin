@@ -330,11 +330,11 @@ window.__ModuleLoader__.load({
   dialog{color:#222d41;background:white;width:min(370px,86vw);border:0;border-radius:15px;padding:22px;box-shadow:0 8px 50px #0002}dialog::backdrop{background:#101c3540}h3{margin:0}#items{max-height:24vh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere}.empty{text-align:center;padding:65px 0;color:#647085}
   @media(max-width:480px){section{padding:15px}.row button{padding:5px}nav{gap:6px}}
   [hidden]{display:none!important}.actions{flex-wrap:wrap}#retention p{font-size:14px}#retention .red{color:#ad3041}
-  </style><section><header>鲸鱼回收站<small>1.1.0-rc.1</small><button id="settings" style="font-size:14px">鲸鱼设置</button><button id="close" aria-label="关闭">${demo?'重置演示':icon('x')}</button></header>
+  </style><section><header>鲸鱼回收站<small>1.1.0-rc.2</small><button id="settings" style="font-size:14px">鲸鱼设置</button><button id="close" aria-label="关闭">${demo?'重置演示':icon('x')}</button></header>
   <nav><button id="active"></button><button id="trash"></button><button style="margin-left:auto;font-size:13px;color:#2865bb" id="setup">自动清理</button></nav>
   <dialog id="retention"><h3>回收站自动清理</h3>
   <label class="tools"><input type="checkbox" id="auto">开启到期永久删除</label>
-  <label>保留 <input style="width:76px;padding:5px;border:1px solid #bbcde2;border-radius:6px" type="number" id="days" min="1" max="365" required value="7"> 天（1–365）</label>
+  <label>保留 <input style="color-scheme:light;background:#fff!important;color:#111!important;-webkit-text-fill-color:#111;opacity:1;width:76px;padding:5px;border:1px solid #bbcde2;border-radius:6px" type="number" id="days" min="1" max="365" required value="7"> 天（1–365）</label>
   <p>只对之后移入回收站的对话生效，已有记录保留原期限。归档不自动处理。</p>
   <p class="red">到期后对话及关联子任务将永久删除，无法恢复。关闭后取消所有倒计时，重新开启也不会追溯。</p>
   <footer><button id="back">取消</button><button id="save" class="primary">保存</button></footer></dialog>
@@ -479,7 +479,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'contextMenus', 'locale', 'sessions', 'workspaces', 'uiWorkspace'],
+      inject: ['remote','remote.pluginManager','slots', 'contextMenus', 'locale', 'sessions', 'workspaces', 'uiWorkspace'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh: ZH, en: EN }), 'dsh-session-delete: dictionaries')
         const t = (key, params) => {
@@ -547,7 +547,8 @@ window.__ModuleLoader__.load({
           [hidden]{display:none!important}button{cursor:pointer;border:0;background:#e8f3ff;color:#175cba;border-radius:8px;padding:7px;font:inherit}
           [aria-pressed=true],#commit{background:#2369cf;color:white}
           aside{position:fixed;z-index:10001;background:white;padding:11px;box-shadow:0 5px 30px #15335036;border-radius:14px;max-width:95vw}
-          #opts{width:246px;box-sizing:border-box}#opts div{display:flex;gap:5px;align-items:center;margin:6px 0}
+          #opts{max-height:calc(100vh - 12px);overflow:auto;width:246px;box-sizing:border-box}#opts #px,#opts #updateLink{background:#fff;color:#111;color-scheme:light;border:1px solid #bccde1;border-radius:5px;padding:4px;box-sizing:border-box}
+          #updateLink{width:100%;margin-top:6px}#updateStatus{display:block;line-height:1.5}#opts div{display:flex;gap:5px;align-items:center;margin:6px 0}
           input{width:55px;color:#153350}input[type=range]{width:112px}
           #bar,#msg{bottom:16px;left:50%;transform:translateX(-50%);white-space:normal}
           #msg{bottom:76px;max-height:30vh;overflow:auto}#msg button{margin-left:10px}
@@ -578,7 +579,9 @@ window.__ModuleLoader__.load({
 <span id="call" hidden>松手，啊呜！</span></div>
           <aside id="opts" hidden><div>鲸鱼大小 <input id="size" type="range" min="56" max="280"><input id="px" type="number" min="56" max="280"></div>
           <div><button id="west">← 朝左</button><button id="east">朝右 →</button><button id="mini"></button></div>
-          <div><button id="many">多选对话</button><button id="home">重置位置</button><button id="done">完成</button></div><label><input id="alerts" style="width:auto" type="checkbox">移入成功时提醒我</label></aside>
+          <div><button id="many">多选对话</button><button id="home">重置位置</button><button id="done">完成</button></div><label><input id="alerts" style="width:auto" type="checkbox">移入成功时提醒我</label>
+          <div style="justify-content:space-between;border-top:1px solid #dee7f2;padding-top:7px"><small>v1.1.0-rc.2</small><button id="checkUpdate">检查更新</button></div>
+          <small id="updateStatus" role="status"></small><input readonly hidden id="updateLink" aria-label="新版安装地址"><button id="installUpdate" hidden style="margin-top:6px">立即更新</button></aside>
           <dialog id="review" style="border:none;border-radius:15px;padding:22px;background:white;color:#172c44;width:min(390px,85vw)"><strong></strong><ol style="max-height:38vh;overflow:auto;overflow-wrap:anywhere"></ol><p>关联子任务将一同移入，可在鲸鱼回收站恢复。</p><button id="cancel">取消</button> <button id="commit">移入回收站</button></dialog>
           <aside id="msg" role="status" hidden><span></span><button id="undo" hidden>撤销</button><label id="quiet"><input style="width:auto" type="checkbox" id="mute">不再提醒</label><button>知道了</button></aside>`
           const $=id=>root.getElementById(id), pet=$('pet'),opts=$('opts'),review=$('review'),msg=$('msg')
@@ -601,8 +604,65 @@ window.__ModuleLoader__.load({
             $('east').setAttribute('aria-pressed',!leftward)
             const b=pet.getBoundingClientRect()
             opts.style.left=clamp(b.right-246,6,innerWidth-252)+'px'
-            opts.style.top=clamp(b.top>196?b.top-190:b.bottom+6,6,innerHeight-198)+'px'
+            if(!opts.hidden)reposition()
             try{localStorage.setItem('dsd-whale-v1',JSON.stringify(pref))}catch{}
+          }
+          const currentVersion='1.1.0-rc.2'
+          const pkgName='dsh-session-delete'
+          const status=$('updateStatus'),checkBtn=$('checkUpdate'),installBtn=$('installUpdate')
+          const reposition=()=>{
+            const box=pet.getBoundingClientRect(),height=opts.offsetHeight
+            opts.style.top=clamp(box.top>height+12?box.top-height-6:box.bottom+6,6,innerHeight-height-6)+'px'
+          }
+          function report(message){
+            status.textContent=message
+            reposition()
+          }
+          async function installed(){
+            const response=await ctx.remote.pluginManager.listBundles({names:[pkgName]})
+            return response.ok?response.value.find(b=>b.name===pkgName):null
+          }
+          checkBtn.onclick=async()=>{
+            checkBtn.disabled=true
+            installBtn.hidden=$('updateLink').hidden=true
+            report('正在检查 GitHub…')
+            try{
+              const latest=await send({action:'checkUpdate'})
+              if(!latest.newer){report('GitHub '+latest.version+' · 暂无更新');return}
+              const spec='https://github.com/moka-zhan/dsh-whale-bin#'+latest.sha
+              $('updateLink').value=spec
+              $('updateLink').hidden=false
+              $('updateLink').onclick=e=>e.target.select()
+              const canUpdate=async()=>{
+                const b=await installed().catch(()=>null)
+                return b?.update==='git'&&b.version===currentVersion
+              }
+              if(!await canUpdate()){
+                report('新版 '+latest.version+' · 当前来源不支持直接更新。复制下方地址，备份后通过插件管理重新安装。')
+                return
+              }
+              installBtn.hidden=false
+              report('新版 '+latest.version+' · 更新会重新加载插件。请先备份，等待任务结束。')
+              installBtn.onclick=async()=>{
+                if(busy||checkBtn.disabled)return
+                checkBtn.disabled=installBtn.disabled=true
+                report('正在更新，请勿退出 Harness…')
+                try{
+                  if(!await canUpdate()){report('安装状态已变化，请重启后检查。');return}
+                  const r=await ctx.remote.pluginManager.updateBundle(pkgName,latest.version,{spec})
+                  if(!r.ok)throw Error()
+                  const {result,restore}=r.value
+                  if(['applied','restart-required'].includes(result.application)){
+                    installBtn.hidden=true
+                    report('更新已安装，请重启 Harness 后核对版本。')
+                  }else if(restore){
+                    report(['applied','restart-required'].includes(restore.application)?'更新失败，已回退，请重启核对。':'更新和回退未完成，请检查插件管理。')
+                  }else report('未完成更新，请在插件管理中核对状态。')
+                }catch{report('无法确认结果，请重启并核对版本。')}
+                finally{checkBtn.disabled=installBtn.disabled=false}
+              }
+            }catch{report('无法读取 GitHub 版本，请检查网络或稍后再试。')}
+            finally{checkBtn.disabled=false}
           }
           layout();listen('resize',layout)
           $('west').onclick=()=>{pref.left=true;layout()}

@@ -623,6 +623,27 @@ async function performDelete(ctx, sessionId, title) {
 /**
  * @param {import('@deepseek-ai/cordis').Context} ctx
  */
+const CURRENT_VERSION='1.1.0-rc.2'
+const releaseParts=v=>{
+  const m=typeof v==='string'&&/^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$/.exec(v)
+  if(!m)throw Error('unsupported version')
+  return [...m.slice(1,4).map(Number),m[4]===undefined?Infinity:Number(m[4])]
+}
+async function checkUpdate(){
+  const get=async url=>{
+    const r=await fetch(url,{headers:{'User-Agent':'dsh-whale-bin'},redirect:'error',signal:AbortSignal.timeout(12000)})
+    if(!r.ok)throw Error('GitHub unavailable')
+    return r.json()
+  }
+  const {sha}=await get('https://api.github.com/repos/moka-zhan/dsh-whale-bin/commits/main')
+  if(!/^[0-9a-f]{40}$/.test(sha))throw Error('invalid revision')
+  const {name,version}=await get('https://raw.githubusercontent.com/moka-zhan/dsh-whale-bin/'+sha+'/package.json')
+  if(name!=='dsh-session-delete')throw Error('different package')
+  const a=releaseParts(version),b=releaseParts(CURRENT_VERSION)
+  const first=a.findIndex((n,i)=>n!==b[i])
+  return {version,sha,newer:first>=0&&a[first]>b[first]}
+}
+
 export function apply(ctx) {
   const inFlight = new Map()
 
@@ -663,6 +684,10 @@ export function apply(ctx) {
       let payload
       try { payload = await request.json() } catch {
         return failure(400, 'bad-request', 'request body must be JSON')
+      }
+      if(payload?.action==='checkUpdate'){
+        try{return json(200,{ok:true,value:await checkUpdate()})}
+        catch{return failure(503,'unavailable','Cannot read GitHub version')}
       }
       if (payload?.action) {
         if (inFlight.size) return failure(409,'busy','operation in progress')
