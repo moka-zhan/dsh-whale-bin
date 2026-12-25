@@ -623,7 +623,7 @@ async function performDelete(ctx, sessionId, title) {
 /**
  * @param {import('@deepseek-ai/cordis').Context} ctx
  */
-const CURRENT_VERSION='1.1.0-rc.4'
+const CURRENT_VERSION='1.1.0-rc.5'
 const releaseParts=v=>{
   const m=typeof v==='string'&&/^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$/.exec(v)
   if(!m)throw Error('版本号格式无效')

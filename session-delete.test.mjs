@@ -223,12 +223,30 @@ test('更新检查在 Raw 不可用时读取同一提交，保留失败原因',a
     if(url.startsWith('https://raw.githubusercontent.com/'))return new Response(null,{status:502})
     assert.ok(url.endsWith('/contents/package.json?ref='+sha))
     assert.equal(opts.headers.Accept,'application/vnd.github.raw+json')
-    return fail?new Response(null,{status:403}):Response.json({name:'dsh-session-delete',version:'1.1.0-rc.4'})
+    return fail?new Response(null,{status:403}):Response.json({name:'dsh-session-delete',version:'1.1.0-rc.5'})
   })
   const check=async()=> (await route.fetch({json:async()=>({action:'checkUpdate'})})).json()
-  assert.deepEqual((await check()).value,{version:'1.1.0-rc.4',sha,newer:false})
+  assert.deepEqual((await check()).value,{version:'1.1.0-rc.5',sha,newer:false})
   fail=true
   assert.match((await check()).error.details.reason,/Raw.*502.*API.*403/)
   limited=true
   assert.match((await check()).error.details.reason,/429.*请求受限/)
+})
+
+test('市场区分无更新、未收录、查询失败和可用更新',async()=>{
+  const src=readFileSync(new URL('./client.js',import.meta.url),'utf8')
+  const check=new Function('market','NS',src.slice(src.indexOf('async function marketUpdate'),src.indexOf('function installWhale'))+';return marketUpdate()')
+  const name='dsh-session-delete',sha='a'.repeat(40)
+  const v={version:'1.1.0-rc.9',update:false,compatibility:{compatible:true},install:{spec:'github:moka-zhan/dsh-whale-bin#'+sha}}
+  let entries=[{name,versions:[v]}]
+  const market={listIndexes:async()=>({ok:true,value:[{url:'test'}]}),search:async()=>({ok:true,value:{entries}})}
+  assert.match((await check(market,name)).message,/暂无可用更新/)
+  v.update=true
+  assert.equal((await check(market,name)).sha,sha)
+  v.install.spec='github:other/repo#'+sha
+  assert.match((await check(market,name)).message,/在插件市场完成/)
+  entries=[]
+  assert.match((await check(market,name)).message,/未找到/)
+  market.search=async()=>({ok:false})
+  assert.match((await check(market,name)).message,/查询失败/)
 })

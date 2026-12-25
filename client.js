@@ -330,7 +330,7 @@ window.__ModuleLoader__.load({
   dialog{color:#222d41;background:white;width:min(370px,86vw);border:0;border-radius:15px;padding:22px;box-shadow:0 8px 50px #0002}dialog::backdrop{background:#101c3540}h3{margin:0}#items{max-height:24vh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere}.empty{text-align:center;padding:65px 0;color:#647085}
   @media(max-width:480px){section{padding:15px}.row button{padding:5px}nav{gap:6px}}
   [hidden]{display:none!important}.actions{flex-wrap:wrap}#retention p{font-size:14px}#retention .red{color:#ad3041}
-  </style><section><header>小鲸鱼回收站<small>1.1.0-rc.4</small><button id="settings" style="font-size:14px">鲸鱼设置</button><button id="close" aria-label="关闭">${demo?'重置演示':icon('x')}</button></header>
+  </style><section><header>小鲸鱼回收站<small>1.1.0-rc.5</small><button id="settings" style="font-size:14px">鲸鱼设置</button><button id="close" aria-label="关闭">${demo?'重置演示':icon('x')}</button></header>
   <nav><button id="active"></button><button id="trash"></button><button style="margin-left:auto;font-size:13px;color:#2865bb" id="setup">自动清理</button></nav>
   <dialog id="retention"><h3>回收站自动清理</h3>
   <label class="tools"><input type="checkbox" id="auto">开启到期永久删除</label>
@@ -540,23 +540,28 @@ window.__ModuleLoader__.load({
         })
         async function marketUpdate(){
           const api=market
-          if(!api)return null
+          if(!api)return {message:'未连接到 Harness 插件市场'}
           const indexes=await api.listIndexes()
-          if(!indexes.ok)return null
+          if(!indexes.ok||!indexes.value.length)return {message:'无法获取插件市场来源'}
+          let found=false, failed=false, manual=false
           for(const {url} of indexes.value){
-            const result=await api.search(url,{text:NS,sort:{kind:'relevance'},offset:0,limit:10,refresh:true})
-            if(!result.ok)continue
+            const result=await api.search(url,{text:NS,sort:{kind:'relevance'},offset:0,limit:10,refresh:true}).catch(()=>null)
+            if(!result?.ok){failed=true;continue}
             const entry=result.value.entries.find(item=>item.name===NS)
             if(!entry)continue
+            found=true
             const valid=v=>v?.update===true&&(v.compatibility?.compatible||v.compatibility?.exempted)
             const first=entry.versions.find(v=>v.version===entry.defaultVersion)||entry.versions[0]
             const candidate=valid(first)?first:entry.versions.find(v=>valid(v)&&!v.version.includes('-'))
             if(!candidate)continue
+            manual=true
             const match=/^(?:github:|https:\/\/github\.com\/)moka-zhan\/dsh-whale-bin(?:\.git)?#([a-f0-9]{40})$/.exec(candidate.install?.spec)
             if(match&&/^\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(candidate.version))
               return {version:candidate.version,sha:match[1],newer:true}
           }
-          return null
+          if(manual)return {message:'市场有新版，请在插件市场完成更新'}
+          if(failed)return {message:'部分市场查询失败，请在插件市场核对'}
+          return {message:found?'插件市场 · 暂无可用更新':'所查市场未找到此插件'}
         }
         function installWhale(){
           const host=document.createElement('div')
@@ -606,10 +611,10 @@ window.__ModuleLoader__.load({
           <div><button id="many">多选对话</button><button id="home">重置位置</button><button id="done">完成</button></div><label><input id="alerts" style="width:auto" type="checkbox">移入成功时提醒我</label>
           </aside>
           <dialog id="updateDialog" aria-labelledby="updateTitle" style="border:0;border-radius:15px;padding:22px;background:white;color:#172c44;width:min(350px,80vw)">
-            <strong id="updateTitle">小鲸鱼回收站 · v1.1.0-rc.4</strong>
+            <strong id="updateTitle">小鲸鱼回收站 · v1.1.0-rc.5</strong>
             <p id="updateStatus" role="status"></p>
             <input readonly hidden id="updateLink" aria-label="新版安装地址">
-            <div style="margin-top:16px;text-align:right"><button id="closeUpdate">关闭</button> <button id="installUpdate" style="background:#2169d4;color:white" hidden>立即更新</button></div>
+            <div style="margin-top:16px;text-align:right"><button id="githubCheck" hidden>改查 GitHub</button> <button id="closeUpdate">关闭</button> <button id="installUpdate" style="background:#2169d4;color:white" hidden>立即更新</button></div>
           </dialog>
           <dialog id="review" style="border:none;border-radius:15px;padding:22px;background:white;color:#172c44;width:min(390px,85vw)"><strong></strong><ol style="max-height:38vh;overflow:auto;overflow-wrap:anywhere"></ol><p>关联子任务将一同移入，可在小鲸鱼回收站恢复。</p><button id="cancel">取消</button> <button id="commit">移入回收站</button></dialog>
           <aside id="msg" role="status" hidden><span></span><button id="undo" hidden>撤销</button><label id="quiet"><input style="width:auto" type="checkbox" id="mute">不再提醒</label><button>知道了</button></aside>`
@@ -636,7 +641,7 @@ window.__ModuleLoader__.load({
             if(!opts.hidden)reposition()
             try{localStorage.setItem('dsd-whale-v1',JSON.stringify(pref))}catch{}
           }
-          const currentVersion='1.1.0-rc.4'
+          const currentVersion='1.1.0-rc.5'
           const pkgName='dsh-session-delete'
           const status=$('updateStatus'),updateDialog=$('updateDialog'),installBtn=$('installUpdate')
           const reposition=()=>{
@@ -652,21 +657,30 @@ window.__ModuleLoader__.load({
           }
           $('closeUpdate').onclick=()=>updateDialog.close()
           let checking=false
-          async function checkUpdate(){
+          $('githubCheck').onclick=()=>checkUpdate(true)
+          async function checkUpdate(github=false){
             if(!updateDialog.open)updateDialog.showModal()
             if(checking)return
             checking=true
             installBtn.hidden=$('updateLink').hidden=true
-            report('正在检查插件市场…')
+            $('githubCheck').hidden=true
+            report(github?'正在检查 GitHub…':'正在检查插件市场…')
             try{
-              let timerId
               let latest
-              try{
-                latest=await Promise.race([marketUpdate(),new Promise(resolve=>{timerId=setTimeout(()=>resolve(null),4500)})])
-              }catch{}finally{clearTimeout(timerId)}
-              if(!latest){
-                report('正在检查 GitHub…')
-                latest=await send({action:'checkUpdate'})
+              if(github)latest=await send({action:'checkUpdate'})
+              else{
+                let timerId
+                try{
+                  latest=await Promise.race([marketUpdate(),new Promise(resolve=>{
+                    timerId=setTimeout(()=>resolve({message:'插件市场响应超时'}),12000)
+                  })])
+                }catch{latest={message:'无法读取插件市场，请在市场页面核对'}}
+                finally{clearTimeout(timerId)}
+                if(latest.message){
+                  $('githubCheck').hidden=false
+                  report(latest.message)
+                  return
+                }
               }
               if(!latest.newer){report('GitHub '+latest.version+' · 暂无更新');return}
               const spec='https://github.com/moka-zhan/dsh-whale-bin#'+latest.sha
