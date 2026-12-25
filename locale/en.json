@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Delete conversation",
-    "description": "Move local DSH sessions to trash, restore them or permanently delete selected trash entries."
+    "title": "Whale Bin",
+    "description": "Drag chats to the whale and double-click to restore them. Manage archived chats and move multiple conversations to local trash."
   }
 }
