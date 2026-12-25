@@ -211,3 +211,24 @@ test('更新检查只接受同一插件、固定提交，按数字比较候选�
   name='other'
   assert.equal((await check()).ok,false)
 })
+
+test('更新检查在 Raw 不可用时读取同一提交，保留失败原因',async t=>{
+  let route,limited=false,fail=false
+  apply({effect:f=>{const stop=f();if(typeof stop==='function')t.after(stop)},connection:{fetch:{register:r=>{route=r}}}})
+  const sha='b'.repeat(40)
+  t.mock.method(globalThis,'fetch',async (url,opts)=>{
+    if(limited)return new Response(null,{status:429})
+    if(url.endsWith('/commits/main'))throw Error('offline')
+    if(url.endsWith('/git/ref/heads/main'))return Response.json({object:{sha}})
+    if(url.startsWith('https://raw.githubusercontent.com/'))return new Response(null,{status:502})
+    assert.ok(url.endsWith('/contents/package.json?ref='+sha))
+    assert.equal(opts.headers.Accept,'application/vnd.github.raw+json')
+    return fail?new Response(null,{status:403}):Response.json({name:'dsh-session-delete',version:'1.1.0-rc.4'})
+  })
+  const check=async()=> (await route.fetch({json:async()=>({action:'checkUpdate'})})).json()
+  assert.deepEqual((await check()).value,{version:'1.1.0-rc.4',sha,newer:false})
+  fail=true
+  assert.match((await check()).error.details.reason,/Raw.*502.*API.*403/)
+  limited=true
+  assert.match((await check()).error.details.reason,/429.*请求受限/)
+})

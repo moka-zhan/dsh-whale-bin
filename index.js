@@ -623,22 +623,46 @@ async function performDelete(ctx, sessionId, title) {
 /**
  * @param {import('@deepseek-ai/cordis').Context} ctx
  */
-const CURRENT_VERSION='1.1.0-rc.3'
+const CURRENT_VERSION='1.1.0-rc.4'
 const releaseParts=v=>{
   const m=typeof v==='string'&&/^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$/.exec(v)
-  if(!m)throw Error('unsupported version')
+  if(!m)throw Error('版本号格式无效')
   return [...m.slice(1,4).map(Number),m[4]===undefined?Infinity:Number(m[4])]
 }
 async function checkUpdate(){
-  const get=async url=>{
-    const r=await fetch(url,{headers:{'User-Agent':'dsh-whale-bin'},redirect:'error',signal:AbortSignal.timeout(12000)})
-    if(!r.ok)throw Error('GitHub unavailable')
-    return r.json()
+  const api='https://api.github.com/repos/moka-zhan/dsh-whale-bin'
+  const get=async (url,stage,raw=false)=>{
+    const headers={'User-Agent':'dsh-whale-bin'}
+    if(raw)headers.Accept='application/vnd.github.raw+json'
+    let r
+    try{r=await fetch(url,{headers,redirect:'error',signal:AbortSignal.timeout(6000)})}
+    catch(e){
+      const code=e.cause?.code
+      const why=e.name==='TimeoutError'?'连接超时':/^(?:E[A-Z_]+|UND_ERR_[A-Z_]+)$/.test(code||'')?code:'连接失败'
+      throw Error(stage+' · '+why)
+    }
+    if(!r.ok){
+      const limited=r.status===429||r.headers.get('x-ratelimit-remaining')==='0'
+      throw Error(stage+' · HTTP '+r.status+(limited?'（请求受限）':''))
+    }
+    try{return await r.json()}catch{throw Error(stage+' · 响应格式异常')}
   }
-  const {sha}=await get('https://api.github.com/repos/moka-zhan/dsh-whale-bin/commits/main')
-  if(!/^[0-9a-f]{40}$/.test(sha))throw Error('invalid revision')
-  const {name,version}=await get('https://raw.githubusercontent.com/moka-zhan/dsh-whale-bin/'+sha+'/package.json')
-  if(name!=='dsh-session-delete')throw Error('different package')
+  let commit
+  try{commit=await get(api+'/commits/main','GitHub 提交')}
+  catch(e){
+    if(/HTTP 4|请求受限/.test(e.message))throw e
+    commit=await get(api+'/git/ref/heads/main','GitHub 分支').then(r=>r?.object)
+  }
+  const sha=commit?.sha
+  if(!/^[0-9a-f]{40}$/.test(sha))throw Error('提交编号无效')
+  let pkg
+  try{pkg=await get('https://raw.githubusercontent.com/moka-zhan/dsh-whale-bin/'+sha+'/package.json','GitHub Raw')}
+  catch(e){
+    try{pkg=await get(api+'/contents/package.json?ref='+sha,'GitHub API',true)}
+    catch(second){throw Error(e.message+'；'+second.message)}
+  }
+  const {name,version}=pkg||{}
+  if(name!=='dsh-session-delete')throw Error('插件名称不匹配')
   const a=releaseParts(version),b=releaseParts(CURRENT_VERSION)
   const first=a.findIndex((n,i)=>n!==b[i])
   return {version,sha,newer:first>=0&&a[first]>b[first]}
@@ -687,7 +711,7 @@ export function apply(ctx) {
       }
       if(payload?.action==='checkUpdate'){
         try{return json(200,{ok:true,value:await checkUpdate()})}
-        catch{return failure(503,'unavailable','Cannot read GitHub version')}
+        catch(e){return failure(503,'unavailable','Cannot read GitHub version',{reason:e.message})}
       }
       if (payload?.action) {
         if (inFlight.size) return failure(409,'busy','operation in progress')
