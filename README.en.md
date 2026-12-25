@@ -24,15 +24,40 @@ Whale Bin adds a local recycle bin to DeepSeek Harness. Browse archived and dele
 | Select 批量 in the workspace header | Select chats, then click a row’s trash icon to review the list or drag a selected row to the whale. |
 | Right-click the whale | Change its size, direction and notifications. Drag the whale to reposition it. |
 
-## Installation and first run
+## Install from GitHub
 
-Back up your data and use a separate test profile. Try pasting the following URL into **Add Plugin**. Fresh installs from GitHub and Windows desktop compatibility still need verification. Skip this step if you already have a linked installation.
+1. Back up your Harness data. If you already use a linked copy, see the FAQ before switching.
+2. Open **Settings → Plugins → Add Plugin**. Paste the repository URL below and click **Install**.
+
+   ```text
+   https://github.com/moka-zhan/dsh-whale-bin
+   ```
+
+3. **Quit Harness completely and reopen it.** On Windows, use the tray icon near the clock to exit. Closing the window may leave Harness running.
+4. Enable **Whale Bin** in Plugins. Double-click the whale to open the bin. A single click intentionally does nothing.
+5. Create a disposable chat. Once it finishes, switch to a new chat and drag the test chat onto the whale. Restart Harness, restore the test chat and check its contents.
+
+## Installation FAQ
+
+**Why does activation fail with `ENOENT` and an old path ending in `index.js`?**
+
+Harness could not find the file at the reported path. After switching from a local link to GitHub, a full restart resolved this on one Windows desktop. The exact cause is unconfirmed. A fresh Windows installation still needs testing.
+
+If the error persists, check the source in Plugins. On a default Windows desktop profile, paste the following into File Explorer and check for `index.js` and `client.js`.
 
 ```text
-https://github.com/moka-zhan/dsh-whale-bin
+%USERPROFILE%\.dsh\profiles\desktop\node_modules\dsh-session-delete
 ```
 
-Create a disposable conversation, wait for it to finish, then move it to trash. Restart Harness and restore the chat. Check its contents before using real data.
+Do not delete your data directory or edit the profile by hand to fix this error. [Report the issue](https://github.com/moka-zhan/dsh-whale-bin/issues/new) with your Harness version, OS, installation source and first error line. Remove personal paths, credentials and chat content.
+
+**How do I switch from a local installation or update a GitHub installation?**
+
+Restore any chats you want to keep and back up the data directory. Uninstall only the old plugin in Plugins, keep your original files, then follow the steps above. Never load both copies together. GitHub commits do not automatically update an installed copy. The local-link updater does not apply to GitHub installations.
+
+**Why is the folder named `dsh-session-delete`?**
+
+This is the internal package name. The GitHub repository is `dsh-whale-bin` and the display name is Whale Bin. Do not rename the installed folder.
 
 ## Local installation and updates
 

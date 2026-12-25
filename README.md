@@ -27,15 +27,40 @@
 
 **删除父对话会同时处理关联子任务。** 批量操作逐条执行，可能只有部分成功。永久删除无法通过插件撤销。归档中的永久删除先移入回收站，再清除对应记录。
 
-## 安装与试用
+## 从 GitHub 安装
 
-备份数据后，在独立测试配置中打开「添加插件」，尝试粘贴仓库地址。首次通过 GitHub 安装仍待验证，已有本地链接版的用户请勿重复安装。
+1. 先备份 Harness 数据。已装过本地链接版的用户，请先看下面的「如何切换来源」。
+2. 打开 **设置 → 插件 → 添加插件**，粘贴下面的仓库地址，点击「安装」。
+
+   ```text
+   https://github.com/moka-zhan/dsh-whale-bin
+   ```
+
+3. **完全退出 Harness，再重新打开。** Windows 用户请点右下角时钟旁的「∧」，右键 Harness 图标，选择「退出」。只关窗口可能仍在后台运行。
+4. 在插件管理页启用「鲸鱼回收站」。**双击鲸鱼**打开回收站，单击不会弹窗。
+5. 新建一条临时对话，等任务结束后切到新对话。把临时对话拖给鲸鱼，重启 Harness，再双击鲸鱼恢复这条对话，检查内容是否完整。
+
+## 安装常见问题
+
+**启用失败，提示 `ENOENT`，还指向旧目录的 `index.js`，怎么办？**
+
+这表示 Harness 在报错路径里找不到文件。我们在一台 Windows 电脑上从本地链接切换到 GitHub 后遇到过，完全退出并重启后恢复正常。具体原因尚未确认，全新 Windows 环境仍待验证。
+
+如果重启后仍失败，先在插件管理页核对安装来源。使用默认 Windows 桌面配置时，可以把下方路径粘贴到文件资源管理器地址栏，查看是否有 `index.js` 和 `client.js`。
 
 ```text
-https://github.com/moka-zhan/dsh-whale-bin
+%USERPROFILE%\.dsh\profiles\desktop\node_modules\dsh-session-delete
 ```
 
-先创建一条临时对话，等任务结束后把它拖给鲸鱼。重启 Harness，双击鲸鱼，选中刚才的对话并恢复，检查内容是否完整。
+请勿删除数据目录或手改配置来排错。可以[提交问题](https://github.com/moka-zhan/dsh-whale-bin/issues/new)，附上系统、Harness 版本、安装来源和第一行报错。请遮住个人路径、凭据和对话内容。
+
+**如何切换来源或更新 GitHub 安装版？**
+
+先恢复想保留的对话并备份数据，在插件管理页只卸载旧插件，保留本地源码和备份，再按上面的步骤安装。不要同时加载两个版本。GitHub 上的新提交不会自动同步到已安装的副本。切换到 GitHub 来源后，请停用原来的本地链接升级脚本。
+
+**为什么目录名和仓库名不一样？**
+
+`dsh-session-delete` 是内部包名，`dsh-whale-bin` 是 GitHub 仓库名，插件管理页显示「鲸鱼回收站」。无需改名。
 
 ## 更新
 
@@ -66,6 +91,6 @@ https://github.com/moka-zhan/dsh-whale-bin
 - 回收站位于 DSH_HOME 下的 session-delete-trash，默认 ~/.dsh/session-delete-trash。不会定时清空。不要分享日志、备份、凭据或整个数据目录。
 - 恢复会尝试重新关联原工作目录。置顶、排序、归档状态、第三方缓存和授权可能丢失。共享附件、工作区文件及其他备份不会随永久删除一起清除。
 - 仅在可信本机运行。依赖宿主内部接口和侧栏结构。发生中断时停止重试，保留 sessions 和 session-delete-trash 的副本。
-- 使用 Node.js 24 执行 npm test。测试使用临时目录。此候选版需进一步验证 Windows 桌面端及首次安装。
+- 使用 Node.js 24 执行 npm test。测试使用临时目录。
 
 [反馈问题](https://github.com/moka-zhan/dsh-whale-bin/issues) · [MIT](./LICENSE) · Moka Zhan
