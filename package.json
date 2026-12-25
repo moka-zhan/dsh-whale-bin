@@ -1,12 +1,12 @@
 {
   "name": "dsh-session-delete",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.3",
   "private": true,
   "license": "MIT",
   "scripts": {
     "test": "node --test session-delete.test.mjs"
   },
-  "description": "Move local DSH sessions to trash, restore them or permanently delete selected trash entries.",
+  "description": "Whale Bin · 鲸鱼回收站 | Drag, batch and restore local Harness conversations.",
   "type": "module",
   "main": "./index.js",
   "exports": {
@@ -21,7 +21,9 @@
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
-    "icon.svg"
+    "icon.svg",
+    "whale.svg",
+    "session-delete.test.mjs"
   ],
   "engines": {
     "dsh": "^0.3.0-rc.4"
@@ -40,5 +42,10 @@
         "@deepseek-ai/dsh-api-session-controller"
       ]
     }
+  },
+  "author": "Moka Zhan",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moka-zhan/dsh-whale-bin.git"
   }
 }
