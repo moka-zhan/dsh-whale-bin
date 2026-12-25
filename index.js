@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { mkdir, lstat, realpath, mkdtemp, rmdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -180,6 +181,33 @@ function binRoot() {
 async function directory(p) {
   check((await lstat(p)).isDirectory())
 }
+const DAY=86400000
+const policyPath=()=>path.join(binRoot(),'retention.json')
+const validDays=n=>Number.isInteger(n)&&n>=1&&n<=365
+async function policy(){
+  const off={enabled:false,days:7,epoch:null}
+  if(await missing(binRoot()))return off
+  await directory(binRoot())
+  if(await missing(policyPath()))return off
+  check((await lstat(policyPath())).isFile())
+  const p=JSON.parse(await readFile(policyPath(),'utf8'))
+  check(typeof p.enabled==='boolean'&&validDays(p.days)&&typeof p.epoch==='string'&&p.epoch.length===36)
+  return p
+}
+async function savePolicy(p){
+  check(typeof p.enabled==='boolean'&&validDays(p.days)&&(!p.enabled||p.confirm===true))
+  const old=await policy()
+  if(old.enabled===p.enabled&&old.days===p.days)return old
+  if(await missing(binRoot()))await mkdir(binRoot(),{mode:0o700})
+  await directory(binRoot())
+  const next={enabled:p.enabled,days:p.days,epoch:old.enabled&&p.enabled?old.epoch:randomUUID()}
+  await writeJsonAtomic(policyPath(),next)
+  return next
+}
+function deadline(item,p){
+  if(!p.enabled||!p.epoch||item.epoch!==p.epoch||!validDays(item.days)||!Number.isSafeInteger(item.date)||item.date<=0)return null
+  return item.date+item.days*DAY
+}
 async function trashList() {
   const root = binRoot()
   if (await missing(root)) return []
@@ -192,13 +220,13 @@ async function trashList() {
     const meta = path.join(dir, 'record.json')
     if (await missing(meta)) continue
     check((await lstat(meta)).isFile())
-    const {title, date, records} = JSON.parse(await readFile(meta,'utf8'))
+    const {title, date, records,epoch,days} = JSON.parse(await readFile(meta,'utf8'))
     check(Array.isArray(records) && records.length && typeof title === 'string')
-    out.push({key, title, date, records})
+    out.push({key, title, date, records,epoch,days})
   }
   return out.sort((a,b)=>b.date-a.date)
 }
-async function recover(ctx, key, purge) {
+async function recover(ctx, key, purge, auto=false) {
   const item = (await trashList()).find(x => x.key === key)
   check(item)
   const base = path.join(binRoot(), key)
@@ -226,6 +254,10 @@ async function recover(ctx, key, purge) {
   const names=await readdir(base)
   check(expected.size===moves.length && names.length===expected.size+1 &&
     names.every(name=>name==='record.json'||expected.has(name)))
+  if(auto){
+    const due=deadline(item,await policy())
+    if(!due||due>Date.now())return
+  }
   if(purge) {
     try { for(const {source} of moves){
         for(const name of await readdir(source)){
@@ -299,6 +331,7 @@ async function stageAndRemove(ctx, plan, title) {
   const bin = binRoot()
   if(await missing(bin)) await mkdir(bin,{mode:0o700})
   await directory(bin)
+  const retention=await policy()
   const stage = await mkdtemp(path.join(bin,'entry-'))
   const moved = []
   try {
@@ -316,7 +349,7 @@ async function stageAndRemove(ctx, plan, title) {
     }
     for (const {dir} of moved) check(await missing(dir))
     const records=plan.map(({id,root,dir})=>({id,project:path.relative(root,path.dirname(dir))}))
-    await writeFile(path.join(stage,'record.tmp'),JSON.stringify({records,title,date:Date.now()}),{flag:'wx',mode:0o600})
+    await writeFile(path.join(stage,'record.tmp'),JSON.stringify({records,title,date:Date.now(),...(retention.enabled?{epoch:retention.epoch,days:retention.days}:{})}),{flag:'wx',mode:0o600})
     await rename(path.join(stage,'record.tmp'),path.join(stage,'record.json'))
     return path.basename(stage)
   } catch (err) {
@@ -593,6 +626,26 @@ async function performDelete(ctx, sessionId, title) {
 export function apply(ctx) {
   const inFlight = new Map()
 
+  ctx.effect(()=>{
+    let stopped=false
+    async function sweep(){
+      if(stopped||inFlight.size)return
+      inFlight.set(null,true)
+      try{
+        const p=await policy()
+        if(!p.enabled)return
+        for(const item of await trashList()){
+          if(stopped)return
+          const due=deadline(item,p)
+          if(due&&due<=Date.now())await recover(ctx,item.key,true,true)
+        }
+      }catch{console.warn('[dsh-session-delete] Cleanup stopped. Check local trash and backup.')}
+      finally{inFlight.delete(null)}
+    }
+    const start=setTimeout(sweep,30000),timer=setInterval(sweep,3600000)
+    start.unref?.();timer.unref?.()
+    return ()=>{stopped=true;clearTimeout(start);clearInterval(timer)}
+  },'whale: retention')
   function deleteOnce(sessionId,title) {
     const existing = inFlight.get(sessionId)
     if (existing !== undefined) return existing
@@ -615,7 +668,13 @@ export function apply(ctx) {
         if (inFlight.size) return failure(409,'busy','operation in progress')
         inFlight.set(null,true)
         try {
-          if (payload.action==='list') return json(200,{ok:true,value:(await trashList()).map(({key,date,title,records})=>({key,date,title,count:records.length,id:records.at(-1).id}))})
+          if(payload.action==='policy')return json(200,{ok:true,value:await policy()})
+          if(payload.action==='savePolicy')return json(200,{ok:true,value:await savePolicy(payload)})
+          if(payload.action==='list'){
+            const p=await policy()
+            const value=(await trashList()).map(x=>({key:x.key,date:x.date,title:x.title,count:x.records.length,id:x.records.at(-1).id,due:deadline(x,p)}))
+            return json(200,{ok:true,value})
+          }
           check(payload.action==='restore' || (payload.action==='purge' && payload.confirm===true))
           return json(200,{ok:true,value:await recover(ctx,payload.key,payload.action==='purge')})
         } catch(err) {return failure(409,err instanceof DeleteError ? err.code : 'failure','operation failed')}

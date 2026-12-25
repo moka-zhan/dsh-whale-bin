@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2669b5"></a>
-  <img alt="main 1.0.0-rc.3" src="https://img.shields.io/badge/main-1.0.0--rc.3-2669b5">
+  <img alt="main 1.1.0-rc.1" src="https://img.shields.io/badge/main-1.1.0--rc.1-2669b5">
   <img alt="Harness 0.3.0-rc.4" src="https://img.shields.io/badge/Harness-0.3.0--rc.4-118572">
 </p>
 
@@ -26,6 +26,12 @@
 | 拖动鲸鱼 | 移动位置，单击不会打开面板 |
 
 **删除父对话会同时处理关联子任务。** 批量操作逐条执行，可能只有部分成功。永久删除无法通过插件撤销。归档中的永久删除先移入回收站，再清除对应记录。
+
+## 可选的自动清理
+
+双击鲸鱼，在「回收站」右上角点击「自动清理」。**默认关闭**，可输入 1–365 天，预填 7 天。勾选并确认后，只有新移入的对话开始计时，按移入时间起算，每天 24 小时。修改天数不会改变已有期限。关闭会取消所有倒计时，再开启也不会追溯。
+
+插件启动约 30 秒后检查一次，运行期间每小时检查一次。到期的对话及关联子任务将永久删除，不再逐条询问。宿主忙碌时可能顺延。归档不会自动清理，需在「已归档」勾选后手动点击「移入回收站」。
 
 ## 从 GitHub 安装
 
@@ -88,7 +94,7 @@
 
 ## 数据与限制
 
-- 回收站位于 DSH_HOME 下的 session-delete-trash，默认 ~/.dsh/session-delete-trash。不会定时清空。不要分享日志、备份、凭据或整个数据目录。
+- 回收站位于 DSH_HOME 下的 session-delete-trash，默认 ~/.dsh/session-delete-trash。默认不会定时清空。不要分享日志、备份、凭据或整个数据目录。
 - 恢复会尝试重新关联原工作目录。置顶、排序、归档状态、第三方缓存和授权可能丢失。共享附件、工作区文件及其他备份不会随永久删除一起清除。
 - 仅在可信本机运行。依赖宿主内部接口和侧栏结构。发生中断时停止重试，保留 sessions 和 session-delete-trash 的副本。
 - 使用 Node.js 24 执行 npm test。测试使用临时目录。

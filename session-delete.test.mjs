@@ -108,7 +108,7 @@ for(const [mode,title] of Object.entries({
   })
 }
 
-for(const mode of ['restore','conflict','purge','busy','duplicate','extra']){
+for(const mode of ['restore','conflict','purge','busy','duplicate','extra','expiry','legacy','disable','invalid','change','early']){
  test('回收站 · '+mode,async t=>{
   const base=mkdtempSync(join(tmpdir(),'trash-test-'))
   const prev=process.env.DSH_HOME
@@ -127,10 +127,36 @@ for(const mode of ['restore','conflict','purge','busy','duplicate','extra']){
   let route
   function boot(){apply({effect:f=>f(),connection:{fetch:{register:r=>route=r}},sessions:{get(){},list:()=>[]},agents:new Map(),sessionPersistence:{stat,list:()=>['parent','child','other'].map(stat).filter(Boolean)},waterfall:async(_,x)=>mode==='busy'&&x.sessionId==='child'?[{kind:'job'}]:[],workspaceRegistry:{list:()=>[],async unpinSession(){},async unarchiveSession(){}},get:()=>({table:{delete:async()=>{}}}),emit(){}})}
   const call=async payload=>(await route.fetch({json:async()=>payload})).json()
-  boot()
+  let sweep
+  const original=globalThis.setTimeout
+  globalThis.setTimeout=(fn,ms)=>{sweep=fn;return {}}
+  try{boot()}finally{globalThis.setTimeout=original}
+  const save=(days,enabled=true)=>call({action:'savePolicy',days,enabled,confirm:true})
+  const defaults=(await call({action:'policy'})).value
+  assert.equal(defaults.enabled,false);assert.equal(defaults.days,7)
+  if(mode==='invalid'){
+    for(const n of [0,-1,1.5,366,'7'])assert.equal((await save(n)).ok,false)
+    assert.equal((await call({action:'savePolicy',days:7,enabled:true})).ok,false)
+    return
+  }
+  if(['expiry','disable','change','early'].includes(mode))assert.ok((await save(7)).ok)
   const res=await call({sessionId:'parent',title:'临时对话'})
   if(mode==='busy'){assert.equal(res.ok,false);assert.ok(stat('parent')&&stat('child'));return}
   assert.ok(res.ok&&!stat('parent')&&!stat('child')&&stat('other'))
+  if(['expiry','legacy','disable','change','early'].includes(mode)){
+    if(mode==='disable'){await save(7,false);await save(7)}
+    if(mode==='legacy')await save(7)
+    if(mode==='change')await save(1)
+    const file=join(base,'session-delete-trash',res.value.key,'record.json')
+    const record=JSON.parse(readFileSync(file))
+    record.date-=86400000*(['change','early'].includes(mode)?2:8)
+    writeFileSync(file,JSON.stringify(record))
+    await sweep()
+    assert.equal(existsSync(file),mode!=='expiry')
+    assert.ok(stat('other'))
+    if(mode!=='expiry')assert.ok((await call({action:'restore',key:res.value.key})).ok)
+    return
+  }
   boot()
   const [{key,count}]=(await call({action:'list'})).value
   assert.equal(count,2)

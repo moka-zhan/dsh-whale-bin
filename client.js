@@ -329,15 +329,41 @@ window.__ModuleLoader__.load({
   #notice{font-size:13px;color:#275e92;max-height:90px;overflow:auto;overflow-wrap:anywhere}#notice:not(:empty){padding:10px;background:#eff6ff;border-radius:8px;margin-top:10px}
   dialog{color:#222d41;background:white;width:min(370px,86vw);border:0;border-radius:15px;padding:22px;box-shadow:0 8px 50px #0002}dialog::backdrop{background:#101c3540}h3{margin:0}#items{max-height:24vh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere}.empty{text-align:center;padding:65px 0;color:#647085}
   @media(max-width:480px){section{padding:15px}.row button{padding:5px}nav{gap:6px}}
-  </style><section><header>鲸鱼回收站<button id="settings" style="font-size:14px">鲸鱼设置</button><button id="close" aria-label="关闭">${demo?'重置演示':icon('x')}</button></header>
-  <nav><button id="active"></button><button id="trash"></button></nav>
+  [hidden]{display:none!important}.actions{flex-wrap:wrap}#retention p{font-size:14px}#retention .red{color:#ad3041}
+  </style><section><header>鲸鱼回收站<small>1.1.0-rc.1</small><button id="settings" style="font-size:14px">鲸鱼设置</button><button id="close" aria-label="关闭">${demo?'重置演示':icon('x')}</button></header>
+  <nav><button id="active"></button><button id="trash"></button><button style="margin-left:auto;font-size:13px;color:#2865bb" id="setup">自动清理</button></nav>
+  <dialog id="retention"><h3>回收站自动清理</h3>
+  <label class="tools"><input type="checkbox" id="auto">开启到期永久删除</label>
+  <label>保留 <input style="width:76px;padding:5px;border:1px solid #bbcde2;border-radius:6px" type="number" id="days" min="1" max="365" required value="7"> 天（1–365）</label>
+  <p>只对之后移入回收站的对话生效，已有记录保留原期限。归档不自动处理。</p>
+  <p class="red">到期后对话及关联子任务将永久删除，无法恢复。关闭后取消所有倒计时，重新开启也不会追溯。</p>
+  <footer><button id="back">取消</button><button id="save" class="primary">保存</button></footer></dialog>
   <div class="find">${icon('search')}<input id="q" type="search" placeholder="搜索标题或会话 ID"></div>
   <label class="tools"><input id="all" type="checkbox">全选当前结果 <span id="num"></span></label>
-  <div class="rows"></div><div id="notice" role="status"></div><footer><small id="hint"></small><div class="actions"><button class="primary" id="batch"></button><button id="purge" disabled hidden>永久删除所选</button></div></footer></section>
+  <div class="rows"></div><div id="notice" role="status"></div><footer><small id="hint"></small><div class="actions"><button id="archiveMove" hidden>移入回收站</button><button class="primary" id="batch"></button><button id="purge" disabled hidden>永久删除所选</button></div></footer></section>
   <dialog><h3></h3><p id="items"></p><p id="desc"></p><footer><button id="no" autofocus>取消</button><button class="primary" id="yes"></button></footer></dialog>`
   const $=s=>root.querySelector(s)
   let bin=true,active=[],trash=[],selected=new Set(),shown=[]
-  const prompt=$('dialog')
+  const prompt=$('dialog:not(#retention)')
+  let config={enabled:false,days:7}
+  $('#setup').onclick=()=>{
+    $('#auto').checked=config.enabled;$('#days').value=config.days
+    $('#auto').onchange=()=>$('#save').textContent=$('#auto').checked?'确认自动永久删除':'保存'
+    $('#auto').onchange();$('#retention').showModal()
+  }
+  $('#back').onclick=()=>$('#retention').close()
+  $('#save').onclick=async()=>{
+    if(!$('#days').reportValidity())return
+    $('#save').disabled=true
+    try{
+      config=await send({action:'savePolicy',enabled:$('#auto').checked,days:$('#days').valueAsNumber,confirm:true})
+      $('#retention').close()
+      $('#notice').textContent=config.enabled?'新移入的对话将在 '+config.days+' 天后永久删除':'已关闭自动清理'
+      await refresh()
+    }catch{$('#retention').close();$('#notice').textContent='保存失败，请重新打开核对设置。'}
+    finally{$('#save').disabled=false}
+  }
+  $('#archiveMove').onclick=()=>ask('move',[...selected])
   function render(){
     for(const [s,list,name,i,on] of [['#active',active,'已归档','chat',!bin],['#trash',trash,'回收站','trash',bin]]){
       $(s).innerHTML=icon(i)+name+' <b>'+list.length+'</b>';$(s).className=on?'on':''
@@ -355,6 +381,15 @@ window.__ModuleLoader__.load({
       row.querySelector('label').onclick=()=>box.click()
       row.querySelector('.title div').textContent=item.title
       row.querySelector('small').textContent=(bin?new Date(item.date).toLocaleString('zh-CN')+' · ':'')+item.id+(item.count>1?' · 含 '+(item.count-1)+' 个子任务':'')
+      if(bin){
+        const line=row.querySelector('small')
+        line.textContent=new Date(item.date).toLocaleString('zh-CN')+(item.count>1?' · 含 '+(item.count-1)+' 个子任务':'')
+        const tag=document.createElement('small')
+        const left=item.due-Date.now()
+        tag.textContent=!item.due?'手动清理':left<=0?'到期，等待清理':left<86400000?'剩余不足 1 天':'剩余 '+Math.ceil(left/86400000)+' 天'
+        tag.title=item.due?new Date(item.due).toLocaleString():'';if(item.due&&left<=86400000)tag.style.color='#be3140'
+        row.insertBefore(tag,row.querySelector('label').nextSibling)
+      }
       for(const act of bin?['restore','purge']:['unarchive','move','purge']){
         const btn=document.createElement('button');btn.className=['restore','unarchive'].includes(act)?'blue':'red'
         btn.title=act==='move'?'移入回收站':['restore','unarchive'].includes(act)?'恢复':'永久删除'
@@ -364,13 +399,16 @@ window.__ModuleLoader__.load({
       }
       rows.append(row)
     }
-    $('#hint').textContent=bin?'不会自动清空 · 永久删除无法撤销':'永久删除含子任务'
+    $('#setup').hidden=!bin
+    $('#setup').textContent=config.enabled?'自动清理 · '+config.days+' 天':'自动清理 · 关'
+    $('#hint').textContent=bin?'永久删除无法撤销':'归档不自动清理'
     sync()
   }
   function sync(){
     const n=selected.size
     $('#num').textContent='· 已选 '+n+' 条'
     $('#all').checked=n>0&&n===shown.length;$('#all').indeterminate=n>0&&n<shown.length
+    $('#archiveMove').hidden=bin;$('#archiveMove').disabled=!n
     $('#purge').hidden=false
     $('#purge').disabled=!n
     $('#purge').textContent='永久删除所选'+(n?' ('+n+')':'')
@@ -378,7 +416,7 @@ window.__ModuleLoader__.load({
   }
   async function refresh(){
     selected.clear()
-    try{[active,trash]=await api.load();render()}
+    try{config=await send({action:'policy'});[active,trash]=await api.load();render()}
     catch{active=[];trash=[];render();$('#notice').textContent='无法读取清单，请关闭后重试。'}
   }
   function tab(b){bin=b;selected.clear();$('#q').value='';$('#notice').textContent='';render()}
@@ -395,7 +433,7 @@ window.__ModuleLoader__.load({
     if(!items.length||prompt.open)return
     const children=items.reduce((n,x)=>n+Math.max(0,(x.count||1)-1),0)
     $('#desc').className=act==='purge'?'red':''
-    $('h3').textContent=label+' '+items.length+' 条对话？'
+    prompt.querySelector('h3').textContent=label+' '+items.length+' 条对话？'
     $('#items').textContent=items.map(x=>x.title+' · '+x.id+(x.count>1?'（含 '+(x.count-1)+' 个子任务）':'')+(act==='purge'&&bin?' · '+new Date(x.date).toLocaleString('zh-CN'):'')).join('\n')
     $('#desc').textContent={unarchive:'将所选对话放回侧栏。',move:'关联子任务将一同移入。运行中的对话会跳过。',restore:'恢复对话和关联子任务。已有同名 ID 时不会覆盖。',purge:'将从本机永久删除这 '+items.length+' 条对话'+(children?'及关联的 '+children+' 个子任务':'')+(bin?'':'及其全部关联子任务')+'，无法恢复。'}[act]
     const yes=$('#yes');yes.textContent=label;yes.className='primary'+(act==='purge'?' danger':'')

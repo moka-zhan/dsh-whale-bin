@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2669b5"></a>
-  <img alt="main 1.0.0-rc.3" src="https://img.shields.io/badge/main-1.0.0--rc.3-2669b5">
+  <img alt="main 1.1.0-rc.1" src="https://img.shields.io/badge/main-1.1.0--rc.1-2669b5">
   <img alt="Harness 0.3.0-rc.4" src="https://img.shields.io/badge/Harness-0.3.0--rc.4-118572">
 </p>
 
@@ -23,6 +23,12 @@ Whale Bin adds a local recycle bin to DeepSeek Harness. Browse archived and dele
 | Double-click the whale | Search archived or deleted chats and restore selected items. A single click does nothing. |
 | Select 批量 in the workspace header | Select chats, then click a row’s trash icon to review the list or drag a selected row to the whale. |
 | Right-click the whale | Change its size, direction and notifications. Drag the whale to reposition it. |
+
+## Optional trash cleanup
+
+Double-click the whale and choose **自动清理** on the Trash tab. Cleanup starts **off**. Choose 1–365 days (default 7) and confirm permanent deletion. Each day is 24 hours from the time a chat enters trash. Only newly trashed chats get a deadline. Changing the number does not change existing deadlines. Turning cleanup off cancels all deadlines permanently, even if you enable it again.
+
+The host checks 30 seconds after startup and hourly while running. Due chats and their linked subtasks are permanently deleted without another prompt. Busy hosts may defer cleanup. Archived chats never expire automatically. To move them manually, select them in 已归档 and choose 移入回收站.
 
 ## Install from GitHub
 
@@ -75,7 +81,7 @@ When I started learning to code, I wanted to clear out old conversations but cou
 
 ## Data and limitations
 
-- Trash stays in `DSH_HOME/session-delete-trash` indefinitely. Never share logs, credentials or backups.
+- By default, trash stays in `DSH_HOME/session-delete-trash` indefinitely. Never share logs, credentials or backups.
 - Restoring a chat tries to reconnect its workspace. Pins, ordering, archive status, permissions and third-party caches may be lost. Permanent deletion leaves shared attachments, workspace files and other backups intact.
 - Only use a trusted local host. If interrupted, stop and preserve both `sessions` and `session-delete-trash`. Compatibility depends on internal host APIs and the sidebar layout.
 - Run `npm test` with Node.js 24. Tests use temporary directories.
