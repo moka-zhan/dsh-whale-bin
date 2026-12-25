@@ -4,6 +4,7 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const ReactDOM = require('react-dom')
     const h = React.createElement
+    const currentVersion = '1.1.0'
     const NS = 'dsh-session-delete'
     const DELETE_URL = 'api/session-delete/delete'
 
@@ -47,14 +48,20 @@ window.__ModuleLoader__.load({
       'toast.gone': 'Conversation not found. Requested a refresh.',
       'error.check': 'Stopped. Could not verify or stage all sessions. Check running work and file locks.',
       'error.busy': 'Another deletion is in progress.',
-      'error.partial': 'Removal or recovery incomplete. Do not retry. Check session-delete-trash folders and backups.',
-      'toast.refreshWarning': 'Moved to trash, but the list could not refresh. Reload the page or reopen the app.',
-      'error.active': 'This conversation still has running work. Close this dialog, stop the work, then try again.',
-      'error.live': 'This conversation is still in use and cannot be deleted right now. Switch to another conversation or restart the app, then try again.',
-      'error.subagent': 'A subagent conversation cannot be deleted on its own. Delete the conversation it belongs to instead.',
+      'error.partial':
+        'Removal or recovery incomplete. Do not retry. Check session-delete-trash folders and backups.',
+      'toast.refreshWarning':
+        'Moved to trash, but the list could not refresh. Reload the page or reopen the app.',
+      'error.active':
+        'This conversation still has running work. Close this dialog, stop the work, then try again.',
+      'error.live':
+        'This conversation is still in use and cannot be deleted right now. Switch to another conversation or restart the app, then try again.',
+      'error.subagent':
+        'A subagent conversation cannot be deleted on its own. Delete the conversation it belongs to instead.',
       'error.unsupported': 'Permanent deletion is not supported by this Session storage backend.',
       'error.network': 'Connection lost. Refresh and verify the deletion result.',
-      'error.unavailable': 'The delete service is unavailable. Check that the “Delete conversation” plugin is enabled.',
+      'error.unavailable':
+        'The delete service is unavailable. Check that the “Delete conversation” plugin is enabled.',
       'error.failed': 'Deletion failed. Please try again.',
     }
 
@@ -254,38 +261,72 @@ window.__ModuleLoader__.load({
 
     function TrashIcon(props) {
       const size = props && typeof props.size === 'number' ? props.size : 16
-      return h('svg', {
-        width: size, height: size, viewBox: '0 0 36 36', fill: 'none',
-        xmlns: 'http://www.w3.org/2000/svg', 'aria-hidden': 'true', focusable: 'false',
-      },
-      h('path', {
-        d: 'M13.6 12.6V10.2C13.6 9.2 14.4 8.4 15.4 8.4H20.6C21.6 8.4 22.4 9.2 22.4 10.2V12.6',
-        stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round',
-      }),
-      h('rect', { x: 8.5, y: 12.2, width: 19, height: 3.4, rx: 1.7, fill: 'currentColor' }),
-      h('path', {
-        d: 'M12 17.3H24L23.3 26.5C23.2 27.9 22.1 29 20.7 29H15.3C13.9 29 12.8 27.9 12.7 26.5L12 17.3Z',
-        stroke: 'currentColor', strokeWidth: 2.2, strokeLinejoin: 'round',
-      }),
-      h('path', { d: 'M16 20.5V25.4M20 20.5V25.4', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' }))
+      return h(
+        'svg',
+        {
+          width: size,
+          height: size,
+          viewBox: '0 0 36 36',
+          fill: 'none',
+          xmlns: 'http://www.w3.org/2000/svg',
+          'aria-hidden': 'true',
+          focusable: 'false',
+        },
+        h('path', {
+          d: 'M13.6 12.6V10.2C13.6 9.2 14.4 8.4 15.4 8.4H20.6C21.6 8.4 22.4 9.2 22.4 10.2V12.6',
+          stroke: 'currentColor',
+          strokeWidth: 2.6,
+          strokeLinecap: 'round',
+        }),
+        h('rect', { x: 8.5, y: 12.2, width: 19, height: 3.4, rx: 1.7, fill: 'currentColor' }),
+        h('path', {
+          d: 'M12 17.3H24L23.3 26.5C23.2 27.9 22.1 29 20.7 29H15.3C13.9 29 12.8 27.9 12.7 26.5L12 17.3Z',
+          stroke: 'currentColor',
+          strokeWidth: 2.2,
+          strokeLinejoin: 'round',
+        }),
+        h('path', {
+          d: 'M16 20.5V25.4M20 20.5V25.4',
+          stroke: 'currentColor',
+          strokeWidth: 1.8,
+          strokeLinecap: 'round',
+        }),
+      )
     }
 
     function CloseIcon(props) {
       const size = props && typeof props.size === 'number' ? props.size : 14
-      return h('svg', {
-        width: size, height: size, viewBox: '0 0 14 14', fill: 'none', 'aria-hidden': 'true', focusable: 'false',
-      },
-      h('path', { d: 'M3 3L11 11M11 3L3 11', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' }))
+      return h(
+        'svg',
+        {
+          width: size,
+          height: size,
+          viewBox: '0 0 14 14',
+          fill: 'none',
+          'aria-hidden': 'true',
+          focusable: 'false',
+        },
+        h('path', {
+          d: 'M3 3L11 11M11 3L3 11',
+          stroke: 'currentColor',
+          strokeWidth: 1.4,
+          strokeLinecap: 'round',
+        }),
+      )
     }
 
     function createStore(initial) {
       let value = initial
       const listeners = new Set()
       return {
-        getSnapshot() { return value },
+        getSnapshot() {
+          return value
+        },
         subscribe(listener) {
           listeners.add(listener)
-          return () => { listeners.delete(listener) }
+          return () => {
+            listeners.delete(listener)
+          }
         },
         set(next) {
           value = next
@@ -302,15 +343,21 @@ window.__ModuleLoader__.load({
       return error
     }
 
-    function manager(host,api,demo=false) {
-  const surface=document.createElement('div');host.append(surface);const root=surface.attachShadow({mode:'open'})
-  const icon=(name)=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+({
-    trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
-    chat:'M21 13a5 5 0 0 1-5 5H9l-6 4V8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5ZM8 9h8M8 13h5',
-    back:'M4 10h11a6 6 0 0 1 0 12H9M10 4l-6 6 6 6',
-    x:'M6 6l12 12M6 18L18 6',search:'M10 3a7 7 0 1 1 0 14 7 7 0 1 1 0-14M15 15l6 6'
-  })[name]+'"/></svg>'
-  root.innerHTML=`<style>
+    function manager(host, api, demo = false) {
+      const surface = document.createElement('div')
+      host.append(surface)
+      const root = surface.attachShadow({ mode: 'open' })
+      const icon = (name) =>
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+        {
+          trash: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+          chat: 'M21 13a5 5 0 0 1-5 5H9l-6 4V8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5ZM8 9h8M8 13h5',
+          back: 'M4 10h11a6 6 0 0 1 0 12H9M10 4l-6 6 6 6',
+          x: 'M6 6l12 12M6 18L18 6',
+          search: 'M10 3a7 7 0 1 1 0 14 7 7 0 1 1 0-14M15 15l6 6',
+        }[name] +
+        '"/></svg>'
+      root.innerHTML = `<style>
   *{box-sizing:border-box}section{background:#fff;color:#202531;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif;border-radius:18px;padding:24px;width:min(580px,93vw);box-shadow:0 18px 60px #20355819;text-align:left}
   button,input{font:inherit;color:inherit}button{border:0;background:transparent;cursor:pointer;border-radius:8px;padding:7px 10px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}button:hover{background:#edf3fb}button:disabled{opacity:.45;cursor:default}
   header,footer,nav,.row,.find,.tools{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between}header{font-size:20px;font-weight:650}
@@ -330,7 +377,7 @@ window.__ModuleLoader__.load({
   dialog{color:#222d41;background:white;width:min(370px,86vw);border:0;border-radius:15px;padding:22px;box-shadow:0 8px 50px #0002}dialog::backdrop{background:#101c3540}h3{margin:0}#items{max-height:24vh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere}.empty{text-align:center;padding:65px 0;color:#647085}
   @media(max-width:480px){section{padding:15px}.row button{padding:5px}nav{gap:6px}}
   [hidden]{display:none!important}.actions{flex-wrap:wrap}#retention p{font-size:14px}#retention .red{color:#ad3041}
-  </style><section><header>小鲸鱼回收站<small>1.1.0-rc.6</small><button id="settings" style="font-size:14px">鲸鱼设置</button><button id="close" aria-label="关闭">${demo?'重置演示':icon('x')}</button></header>
+  </style><section><header>小鲸鱼回收站<small>${currentVersion}</small><button id="settings" style="font-size:14px">鲸鱼设置</button><button id="close" aria-label="关闭">${demo ? '重置演示' : icon('x')}</button></header>
   <nav><button id="active"></button><button id="trash"></button><button style="margin-left:auto;font-size:13px;color:#2865bb" id="setup">自动清理</button></nav>
   <dialog id="retention"><h3>回收站自动清理</h3>
   <label class="tools"><input type="checkbox" id="auto">开启到期永久删除</label>
@@ -342,121 +389,241 @@ window.__ModuleLoader__.load({
   <label class="tools"><input id="all" type="checkbox">全选当前结果 <span id="num"></span></label>
   <div class="rows"></div><div id="notice" role="status"></div><footer><small id="hint"></small><div class="actions"><button id="archiveMove" hidden>移入回收站</button><button class="primary" id="batch"></button><button id="purge" disabled hidden>永久删除所选</button></div></footer></section>
   <dialog><h3></h3><p id="items"></p><p id="desc"></p><footer><button id="no" autofocus>取消</button><button class="primary" id="yes"></button></footer></dialog>`
-  const $=s=>root.querySelector(s)
-  let bin=true,active=[],trash=[],selected=new Set(),shown=[]
-  const prompt=$('dialog:not(#retention)')
-  let config={enabled:false,days:7}
-  $('#setup').onclick=()=>{
-    $('#auto').checked=config.enabled;$('#days').value=config.days
-    $('#auto').onchange=()=>$('#save').textContent=$('#auto').checked?'确认自动永久删除':'保存'
-    $('#auto').onchange();$('#retention').showModal()
-  }
-  $('#back').onclick=()=>$('#retention').close()
-  $('#save').onclick=async()=>{
-    if(!$('#days').reportValidity())return
-    $('#save').disabled=true
-    try{
-      config=await send({action:'savePolicy',enabled:$('#auto').checked,days:$('#days').valueAsNumber,confirm:true})
-      $('#retention').close()
-      $('#notice').textContent=config.enabled?'新移入的对话将在 '+config.days+' 天后永久删除':'已关闭自动清理'
-      await refresh()
-    }catch{$('#retention').close();$('#notice').textContent='保存失败，请重新打开核对设置。'}
-    finally{$('#save').disabled=false}
-  }
-  $('#archiveMove').onclick=()=>ask('move',[...selected])
-  function render(){
-    for(const [s,list,name,i,on] of [['#active',active,'已归档','chat',!bin],['#trash',trash,'回收站','trash',bin]]){
-      $(s).innerHTML=icon(i)+name+' <b>'+list.length+'</b>';$(s).className=on?'on':''
-    }
-    const q=$('#q').value.trim().toLowerCase()
-    shown=(bin?trash:active).filter(x=>(x.title+' '+x.id).toLowerCase().includes(q))
-    const rows=$('.rows');rows.replaceChildren()
-    if(!shown.length)rows.innerHTML='<div class="empty">'+(q?'没有匹配的对话':bin?'回收站是空的':'暂无归档对话')+'</div>'
-    for(const item of shown){
-      const row=document.createElement('div');row.className='row'
-      row.innerHTML='<input type="checkbox"><label class="title"><div></div><small></small></label>'
-      const box=row.firstChild
-      box.checked=selected.has(item);box.setAttribute('aria-label',item.title)
-      box.onchange=()=>{box.checked?selected.add(item):selected.delete(item);sync()}
-      row.querySelector('label').onclick=()=>box.click()
-      row.querySelector('.title div').textContent=item.title
-      row.querySelector('small').textContent=(bin?new Date(item.date).toLocaleString('zh-CN')+' · ':'')+item.id+(item.count>1?' · 含 '+(item.count-1)+' 个子任务':'')
-      if(bin){
-        const line=row.querySelector('small')
-        line.textContent=new Date(item.date).toLocaleString('zh-CN')+(item.count>1?' · 含 '+(item.count-1)+' 个子任务':'')
-        const tag=document.createElement('small')
-        const left=item.due-Date.now()
-        tag.textContent=!item.due?'手动清理':left<=0?'到期，等待清理':left<86400000?'剩余不足 1 天':'剩余 '+Math.ceil(left/86400000)+' 天'
-        tag.title=item.due?new Date(item.due).toLocaleString():'';if(item.due&&left<=86400000)tag.style.color='#be3140'
-        row.insertBefore(tag,row.querySelector('label').nextSibling)
+      const $ = (s) => root.querySelector(s)
+      let bin = true,
+        active = [],
+        trash = [],
+        selected = new Set(),
+        shown = []
+      const prompt = $('dialog:not(#retention)')
+      let config = { enabled: false, days: 7 }
+      $('#setup').onclick = () => {
+        $('#auto').checked = config.enabled
+        $('#days').value = config.days
+        $('#auto').onchange = () =>
+          ($('#save').textContent = $('#auto').checked ? '确认自动永久删除' : '保存')
+        $('#auto').onchange()
+        $('#retention').showModal()
       }
-      for(const act of bin?['restore','purge']:['unarchive','move','purge']){
-        const btn=document.createElement('button');btn.className=['restore','unarchive'].includes(act)?'blue':'red'
-        btn.title=act==='move'?'移入回收站':['restore','unarchive'].includes(act)?'恢复':'永久删除'
-        btn.setAttribute('aria-label',btn.title)
-        btn.innerHTML=['restore','unarchive'].includes(act)?icon('back')+'恢复':icon('trash')
-        btn.onclick=()=>ask(act,[item]);row.append(btn)
+      $('#back').onclick = () => $('#retention').close()
+      $('#save').onclick = async () => {
+        if (!$('#days').reportValidity()) return
+        $('#save').disabled = true
+        try {
+          config = await send({
+            action: 'savePolicy',
+            enabled: $('#auto').checked,
+            days: $('#days').valueAsNumber,
+            confirm: true,
+          })
+          $('#retention').close()
+          $('#notice').textContent = config.enabled
+            ? '新移入的对话将在 ' + config.days + ' 天后永久删除'
+            : '已关闭自动清理'
+          await refresh()
+        } catch {
+          $('#retention').close()
+          $('#notice').textContent = '保存失败，请重新打开核对设置。'
+        } finally {
+          $('#save').disabled = false
+        }
       }
-      rows.append(row)
-    }
-    $('#setup').hidden=!bin
-    $('#setup').textContent=config.enabled?'自动清理 · '+config.days+' 天':'自动清理 · 关'
-    $('#hint').textContent=bin?'永久删除无法撤销':'归档不自动清理'
-    sync()
-  }
-  function sync(){
-    const n=selected.size
-    $('#num').textContent='· 已选 '+n+' 条'
-    $('#all').checked=n>0&&n===shown.length;$('#all').indeterminate=n>0&&n<shown.length
-    $('#archiveMove').hidden=bin;$('#archiveMove').disabled=!n
-    $('#purge').hidden=false
-    $('#purge').disabled=!n
-    $('#purge').textContent='永久删除所选'+(n?' ('+n+')':'')
-    $('#batch').disabled=!n;$('#batch').textContent=(bin?'恢复所选':'取消归档')+(n?' ('+n+')':'')
-  }
-  async function refresh(){
-    selected.clear()
-    try{config=await send({action:'policy'});[active,trash]=await api.load();render()}
-    catch{active=[];trash=[];render();$('#notice').textContent='无法读取清单，请关闭后重试。'}
-  }
-  function tab(b){bin=b;selected.clear();$('#q').value='';$('#notice').textContent='';render()}
-  $('#trash').onclick=()=>tab(true);$('#active').onclick=()=>tab(false)
-  $('#q').oninput=()=>{selected.clear();render()}
-  $('#all').onchange=e=>{selected=e.target.checked?new Set(shown):new Set();render()}
-  $('#purge').onclick=()=>{if(selected.size)ask('purge',shown.filter(x=>selected.has(x)))}
-  $('#batch').onclick=()=>ask(bin?'restore':'unarchive',[...selected])
-  $('#settings').onclick=()=>{host.close();api.settings()}
-  $('#close').onclick=()=>demo?location.reload():host.close()
-  $('#no').onclick=()=>prompt.close()
-  function ask(act,items){
-    const label={unarchive:'取消归档',move:'移入回收站',restore:'恢复',purge:'永久删除'}[act]
-    if(!items.length||prompt.open)return
-    const children=items.reduce((n,x)=>n+Math.max(0,(x.count||1)-1),0)
-    $('#desc').className=act==='purge'?'red':''
-    prompt.querySelector('h3').textContent=label+' '+items.length+' 条对话？'
-    $('#items').textContent=items.map(x=>x.title+' · '+x.id+(x.count>1?'（含 '+(x.count-1)+' 个子任务）':'')+(act==='purge'&&bin?' · '+new Date(x.date).toLocaleString('zh-CN'):'')).join('\n')
-    $('#desc').textContent={unarchive:'将所选对话放回侧栏。',move:'关联子任务将一同移入。运行中的对话会跳过。',restore:'恢复对话和关联子任务。已有同名 ID 时不会覆盖。',purge:'将从本机永久删除这 '+items.length+' 条对话'+(children?'及关联的 '+children+' 个子任务':'')+(bin?'':'及其全部关联子任务')+'，无法恢复。'}[act]
-    const yes=$('#yes');yes.textContent=label;yes.className='primary'+(act==='purge'?' danger':'')
-    prompt.showModal();$('#no').focus()
-    yes.onclick=async()=>{
-      yes.disabled=$('#no').disabled=true
-      prompt.oncancel=e=>e.preventDefault()
-      let ok=0,warn=0;const bad=[]
-      for(const item of items){
-        if(items.length>1)yes.textContent=label+' '+(ok+bad.length+1)+' / '+items.length
-        try{const result=await api.run(act,item);if(result?.warnings?.length)warn++;ok++}
-        catch(e){bad.push(item.title+'（'+(e.message||'请刷新后核实')+'）');if(['partial','network'].includes(e.code))break}
+      $('#archiveMove').onclick = () => ask('move', [...selected])
+      function render() {
+        for (const [s, list, name, i, on] of [
+          ['#active', active, '已归档', 'chat', !bin],
+          ['#trash', trash, '回收站', 'trash', bin],
+        ]) {
+          $(s).innerHTML = icon(i) + name + ' <b>' + list.length + '</b>'
+          $(s).className = on ? 'on' : ''
+        }
+        const q = $('#q').value.trim().toLowerCase()
+        shown = (bin ? trash : active).filter((x) => (x.title + ' ' + x.id).toLowerCase().includes(q))
+        const rows = $('.rows')
+        rows.replaceChildren()
+        if (!shown.length)
+          rows.innerHTML =
+            '<div class="empty">' + (q ? '没有匹配的对话' : bin ? '回收站是空的' : '暂无归档对话') + '</div>'
+        for (const item of shown) {
+          const row = document.createElement('div')
+          row.className = 'row'
+          row.innerHTML = '<input type="checkbox"><label class="title"><div></div><small></small></label>'
+          const box = row.firstChild
+          box.checked = selected.has(item)
+          box.setAttribute('aria-label', item.title)
+          box.onchange = () => {
+            box.checked ? selected.add(item) : selected.delete(item)
+            sync()
+          }
+          row.querySelector('label').onclick = () => box.click()
+          row.querySelector('.title div').textContent = item.title
+          row.querySelector('small').textContent =
+            (bin ? new Date(item.date).toLocaleString('zh-CN') + ' · ' : '') +
+            item.id +
+            (item.count > 1 ? ' · 含 ' + (item.count - 1) + ' 个子任务' : '')
+          if (bin) {
+            const line = row.querySelector('small')
+            line.textContent =
+              new Date(item.date).toLocaleString('zh-CN') +
+              (item.count > 1 ? ' · 含 ' + (item.count - 1) + ' 个子任务' : '')
+            const tag = document.createElement('small')
+            const left = item.due - Date.now()
+            tag.textContent = !item.due
+              ? '手动清理'
+              : left <= 0
+                ? '到期，等待清理'
+                : left < 86400000
+                  ? '剩余不足 1 天'
+                  : '剩余 ' + Math.ceil(left / 86400000) + ' 天'
+            tag.title = item.due ? new Date(item.due).toLocaleString() : ''
+            if (item.due && left <= 86400000) tag.style.color = '#be3140'
+            row.insertBefore(tag, row.querySelector('label').nextSibling)
+          }
+          for (const act of bin ? ['restore', 'purge'] : ['unarchive', 'move', 'purge']) {
+            const btn = document.createElement('button')
+            btn.className = ['restore', 'unarchive'].includes(act) ? 'blue' : 'red'
+            btn.title =
+              act === 'move' ? '移入回收站' : ['restore', 'unarchive'].includes(act) ? '恢复' : '永久删除'
+            btn.setAttribute('aria-label', btn.title)
+            btn.innerHTML = ['restore', 'unarchive'].includes(act) ? icon('back') + '恢复' : icon('trash')
+            btn.onclick = () => ask(act, [item])
+            row.append(btn)
+          }
+          rows.append(row)
+        }
+        $('#setup').hidden = !bin
+        $('#setup').textContent = config.enabled ? '自动清理 · ' + config.days + ' 天' : '自动清理 · 关'
+        $('#hint').textContent = bin ? '永久删除无法撤销' : '归档不自动清理'
+        sync()
       }
-      $('#notice').textContent='已'+label+' '+ok+' 条'+(warn?'，其中 '+warn+' 条需核对工作区或缓存':'')+(bad.length?'。未完成或需核实：'+bad.join('、'):'')+(items.length>ok+bad.length?'。剩余操作已停止。':'')
-      await refresh()
-      yes.disabled=$('#no').disabled=false;prompt.oncancel=null;prompt.close()
+      function sync() {
+        const n = selected.size
+        $('#num').textContent = '· 已选 ' + n + ' 条'
+        $('#all').checked = n > 0 && n === shown.length
+        $('#all').indeterminate = n > 0 && n < shown.length
+        $('#archiveMove').hidden = bin
+        $('#archiveMove').disabled = !n
+        $('#purge').hidden = false
+        $('#purge').disabled = !n
+        $('#purge').textContent = '永久删除所选' + (n ? ' (' + n + ')' : '')
+        $('#batch').disabled = !n
+        $('#batch').textContent = (bin ? '恢复所选' : '取消归档') + (n ? ' (' + n + ')' : '')
+      }
+      async function refresh() {
+        selected.clear()
+        try {
+          config = await send({ action: 'policy' })
+          ;[active, trash] = await api.load()
+          render()
+        } catch {
+          active = []
+          trash = []
+          render()
+          $('#notice').textContent = '无法读取清单，请关闭后重试。'
+        }
+      }
+      function tab(b) {
+        bin = b
+        selected.clear()
+        $('#q').value = ''
+        $('#notice').textContent = ''
+        render()
+      }
+      $('#trash').onclick = () => tab(true)
+      $('#active').onclick = () => tab(false)
+      $('#q').oninput = () => {
+        selected.clear()
+        render()
+      }
+      $('#all').onchange = (e) => {
+        selected = e.target.checked ? new Set(shown) : new Set()
+        render()
+      }
+      $('#purge').onclick = () => {
+        if (selected.size)
+          ask(
+            'purge',
+            shown.filter((x) => selected.has(x)),
+          )
+      }
+      $('#batch').onclick = () => ask(bin ? 'restore' : 'unarchive', [...selected])
+      $('#settings').onclick = () => {
+        host.close()
+        api.settings()
+      }
+      $('#close').onclick = () => (demo ? location.reload() : host.close())
+      $('#no').onclick = () => prompt.close()
+      function ask(act, items) {
+        const label = { unarchive: '取消归档', move: '移入回收站', restore: '恢复', purge: '永久删除' }[act]
+        if (!items.length || prompt.open) return
+        const children = items.reduce((n, x) => n + Math.max(0, (x.count || 1) - 1), 0)
+        $('#desc').className = act === 'purge' ? 'red' : ''
+        prompt.querySelector('h3').textContent = label + ' ' + items.length + ' 条对话？'
+        $('#items').textContent = items
+          .map(
+            (x) =>
+              x.title +
+              ' · ' +
+              x.id +
+              (x.count > 1 ? '（含 ' + (x.count - 1) + ' 个子任务）' : '') +
+              (act === 'purge' && bin ? ' · ' + new Date(x.date).toLocaleString('zh-CN') : ''),
+          )
+          .join('\n')
+        $('#desc').textContent = {
+          unarchive: '将所选对话放回侧栏。',
+          move: '关联子任务将一同移入。运行中的对话会跳过。',
+          restore: '恢复对话和关联子任务。已有同名 ID 时不会覆盖。',
+          purge:
+            '将从本机永久删除这 ' +
+            items.length +
+            ' 条对话' +
+            (children ? '及关联的 ' + children + ' 个子任务' : '') +
+            (bin ? '' : '及其全部关联子任务') +
+            '，无法恢复。',
+        }[act]
+        const yes = $('#yes')
+        yes.textContent = label
+        yes.className = 'primary' + (act === 'purge' ? ' danger' : '')
+        prompt.showModal()
+        $('#no').focus()
+        yes.onclick = async () => {
+          yes.disabled = $('#no').disabled = true
+          prompt.oncancel = (e) => e.preventDefault()
+          let ok = 0,
+            warn = 0
+          const bad = []
+          for (const item of items) {
+            if (items.length > 1) yes.textContent = label + ' ' + (ok + bad.length + 1) + ' / ' + items.length
+            try {
+              const result = await api.run(act, item)
+              if (result?.warnings?.length) warn++
+              ok++
+            } catch (e) {
+              bad.push(item.title + '（' + (e.message || '请刷新后核实') + '）')
+              if (['partial', 'network'].includes(e.code)) break
+            }
+          }
+          $('#notice').textContent =
+            '已' +
+            label +
+            ' ' +
+            ok +
+            ' 条' +
+            (warn ? '，其中 ' + warn + ' 条需核对工作区或缓存' : '') +
+            (bad.length ? '。未完成或需核实：' + bad.join('、') : '') +
+            (items.length > ok + bad.length ? '。剩余操作已停止。' : '')
+          await refresh()
+          yes.disabled = $('#no').disabled = false
+          prompt.oncancel = null
+          prompt.close()
+        }
+      }
+      refresh()
     }
-  }
-  refresh()
-}
 
     async function send(payload) {
-      const base = typeof document !== 'undefined' && document.baseURI ? document.baseURI : 'http://dsh.internal/'
+      const base =
+        typeof document !== 'undefined' && document.baseURI ? document.baseURI : 'http://dsh.internal/'
       const url = new URL(DELETE_URL, base).href
       let response
       try {
@@ -470,28 +637,62 @@ window.__ModuleLoader__.load({
         throw createClientError('network', String(cause))
       }
       let body = null
-      try { body = await response.json() } catch { if (response.ok) throw createClientError('network', 'incomplete response'); body = null }
+      try {
+        body = await response.json()
+      } catch {
+        if (response.ok) throw createClientError('network', 'incomplete response')
+        body = null
+      }
       if (body !== null && body.ok === true) return body.value
       if (body !== null && body.ok === false && body.error) {
-        throw createClientError(String(body.error.code || 'failure'), String(body.error.message || ''), body.error.details)
+        throw createClientError(
+          String(body.error.code || 'failure'),
+          String(body.error.message || ''),
+          body.error.details,
+        )
       }
-      throw createClientError(response.status === 404 || response.status === 405 || response.status === 401 || response.status === 403 ? 'unavailable' : 'failure', 'HTTP ' + response.status)
+      throw createClientError(
+        response.status === 404 ||
+          response.status === 405 ||
+          response.status === 401 ||
+          response.status === 403
+          ? 'unavailable'
+          : 'failure',
+        'HTTP ' + response.status,
+      )
     }
 
     return {
-      inject: ['remote','remote.pluginManager','slots', 'contextMenus', 'locale', 'sessions', 'workspaces', 'uiWorkspace'],
+      inject: [
+        'remote',
+        'remote.pluginManager',
+        'slots',
+        'contextMenus',
+        'locale',
+        'sessions',
+        'workspaces',
+        'uiWorkspace',
+      ],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh: ZH, en: EN }), 'dsh-session-delete: dictionaries')
         const t = (key, params) => {
-          try { return ctx.locale.bind(NS)(key, params) } catch { return (ZH[key] || EN[key] || key) }
+          try {
+            return ctx.locale.bind(NS)(key, params)
+          } catch {
+            return ZH[key] || EN[key] || key
+          }
         }
 
         ctx.effect(() => {
           const style = document.createElement('style')
           style.setAttribute('data-plugin', 'dsh-session-delete')
-          style.textContent = CSS+' .dsd-box{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 16px;width:16px;height:16px;margin-right:5px;background:white;border:1px solid #b7bfca;border-radius:4px;color:#e43141;font:bold 15px/1 system-ui;cursor:pointer}.dsd-box[aria-checked=true]::after{content:"✓"}'
+          style.textContent =
+            CSS +
+            ' .dsd-box{display:inline-grid;place-items:center;box-sizing:border-box;flex:0 0 16px;width:16px;height:16px;margin-right:5px;background:white;border:1px solid #b7bfca;border-radius:4px;color:#e43141;font:bold 15px/1 system-ui;cursor:pointer}.dsd-box[aria-checked=true]::after{content:"✓"}'
           document.head.appendChild(style)
-          return () => { style.remove() }
+          return () => {
+            style.remove()
+          }
         }, 'dsh-session-delete: styles')
 
         const dialogStore = createStore(null)
@@ -499,23 +700,32 @@ window.__ModuleLoader__.load({
         function workspaceIdOf(sessionId) {
           try {
             const items = ctx.workspaces.list.getSnapshot().items
-            const owner = items.find(item => Array.isArray(item.sessionIds) && item.sessionIds.includes(sessionId))
+            const owner = items.find(
+              (item) => Array.isArray(item.sessionIds) && item.sessionIds.includes(sessionId),
+            )
             return owner ? owner.workspaceId : undefined
-          } catch { return undefined }
+          } catch {
+            return undefined
+          }
         }
 
         function isMainView(sessionId) {
           try {
             const info = ctx.sessions.retainInfo(sessionId).getSnapshot()
             return ((info && info.retainedBy && info.retainedBy.mainView) || 0) > 0
-          } catch { return false }
+          } catch {
+            return false
+          }
         }
 
         function requestDelete(sessionId, displayTitle) {
           if (typeof sessionId !== 'string' || sessionId.length === 0) return
           dialogStore.set({
             sessionId,
-            displayTitle: typeof displayTitle === 'string' && displayTitle.trim().length > 0 ? displayTitle.trim() : sessionId,
+            displayTitle:
+              typeof displayTitle === 'string' && displayTitle.trim().length > 0
+                ? displayTitle.trim()
+                : sessionId,
             workspaceId: workspaceIdOf(sessionId),
             wasMain: isMainView(sessionId),
           })
@@ -534,12 +744,12 @@ window.__ModuleLoader__.load({
         }
 
         let whale
-        function installWhale(){
-          const host=document.createElement('div')
-          host.id='dsd-whale'
+        function installWhale() {
+          const host = document.createElement('div')
+          host.id = 'dsd-whale'
           document.body.append(host)
-          const root=host.attachShadow({mode:'open'})
-          root.innerHTML=`<style>
+          const root = host.attachShadow({ mode: 'open' })
+          root.innerHTML = `<style>
           :host{--accent:#2169d4;--paper:white;font:14px system-ui;color:#183558}
           #pet{position:fixed;z-index:4;width:clamp(168px,25vw,290px);aspect-ratio:300/225;touch-action:none;cursor:grab;outline-offset:6px;isolation:isolate}#pet.mini{width:95px}#pet svg{width:100%;overflow:visible;animation:float 3.8s ease-in-out infinite;filter:drop-shadow(0 9px 6px #1266b328)}#pet:before{content:'';position:absolute;bottom:-1%;left:12%;width:70%;height:9%;border-radius:50%;background:#237bc034;filter:blur(6px)}#pet:after{content:'';position:absolute;inset:-9%;border-radius:50%;border:2px dashed transparent;z-index:-1}#pet.hungry:after{background:#ffffff3a;border-color:var(--accent);animation:halo .8s ease infinite alternate}#pet.hungry svg,#pet.eat svg{animation:none}#pet.eat svg{animation:munch .52s ease-out}#pet.move{cursor:grabbing}#pet.move svg{animation:none}#tail{transform-origin:211px 136px;animation:tail 2.6s ease-in-out infinite alternate}#fin{transform-origin:153px 135px;animation:fin 2.3s ease-in-out infinite alternate}.hungry #tail{animation-duration:.28s}#call{position:absolute;bottom:99%;left:46%;transform:translateX(-50%);background:var(--paper);padding:6px 13px;border-radius:14px;box-shadow:0 4px 20px #11548e14;white-space:nowrap;font-weight:600;color:var(--accent);pointer-events:none}@keyframes float{50%{transform:translateY(-9px) rotate(2deg)}}@keyframes tail{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}@keyframes fin{to{transform:rotate(-17deg)}}@keyframes halo{to{transform:scale(1.07)}}@keyframes munch{25%{transform:scale(1.11,.87)}56%{transform:scale(.96,1.08)}80%{transform:scale(1.03,.96)}}.air{position:absolute;border-radius:50%;border:1.5px solid #ffffffac;background:radial-gradient(circle at 30% 25%,#fff9,transparent 28%);pointer-events:none;animation:drift 6s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(9px,-30px)}}#pet svg{filter:drop-shadow(0 8px 3px #2a5f9b1a);display:block}#pet:before{left:19%;width:77%;height:7%;bottom:-2%}#tail{transform-origin:54px 141px;animation-name:swing}#fin{transform-origin:176px 168px;animation-name:wave}#spray{transform-origin:190px 49px;transform:scale(.8)}@keyframes swing{0%{transform:rotate(-5deg)}100%{transform:rotate(6deg)}}@keyframes wave{to{transform:rotate(6deg)}}#sizing{position:absolute;bottom:11%;width:min(370px,94%);left:50%;transform:translateX(-50%);border:1px solid #ffffff77;border-radius:17px;padding:12px 16px;background:color-mix(in srgb,var(--paper) 85%,transparent);box-shadow:0 5px 25px #1432540d;backdrop-filter:blur(10px);z-index:5}
           #pet{z-index:10000;user-select:none;pointer-events:auto}#pet.left svg{scale:-1 1}
@@ -582,357 +792,671 @@ window.__ModuleLoader__.load({
           <div><button id="many">多选对话</button><button id="home">重置位置</button><button id="done">完成</button></div><label><input id="alerts" style="width:auto" type="checkbox">移入成功时提醒我</label>
           </aside>
           <dialog id="updateDialog" aria-labelledby="updateTitle" style="border:0;border-radius:15px;padding:22px;background:white;color:#172c44;width:min(350px,80vw)">
-            <strong id="updateTitle">小鲸鱼回收站 · v1.1.0-rc.6</strong>
+            <strong id="updateTitle">小鲸鱼回收站 · v${currentVersion}</strong>
             <p id="updateStatus" role="status"></p>
             <input readonly hidden id="updateLink" aria-label="新版安装地址">
             <div style="margin-top:16px;text-align:right"><button id="closeUpdate">关闭</button> <button id="installUpdate" style="background:#2169d4;color:white" hidden>立即更新</button></div>
           </dialog>
           <dialog id="review" style="border:none;border-radius:15px;padding:22px;background:white;color:#172c44;width:min(390px,85vw)"><strong></strong><ol style="max-height:38vh;overflow:auto;overflow-wrap:anywhere"></ol><p>关联子任务将一同移入，可在小鲸鱼回收站恢复。</p><button id="cancel">取消</button> <button id="commit">移入回收站</button></dialog>
           <aside id="msg" role="status" hidden><span></span><button id="undo" hidden>撤销</button><label id="quiet"><input style="width:auto" type="checkbox" id="mute">不再提醒</label><button>知道了</button></aside>`
-          const $=id=>root.getElementById(id), pet=$('pet'),opts=$('opts'),review=$('review'),msg=$('msg')
-          const ctrl=new AbortController(), listen=(name,fn)=>window.addEventListener(name,fn,{capture:true,signal:ctrl.signal})
-          let leftward=false,drag=null,busy=false,source=null,timer
-          const picked=new Map(),clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
-          let pref={}
-          try{pref=JSON.parse(localStorage.getItem('dsd-whale-v1'))||{}}catch{}
-          if(typeof pref!=='object'||Array.isArray(pref))pref={}
-          function layout(){
-            const w=clamp(Math.round(+pref.width||120),56,280)
-            leftward=pref.left===true
-            pet.classList.toggle('left',leftward)
-            pet.style.width=w+'px'
-            pet.style.left=clamp(Number.isFinite(pref.x)?pref.x*(innerWidth-w):innerWidth-w-24,0,innerWidth-w)+'px'
-            pet.style.top=clamp(Number.isFinite(pref.y)?pref.y*(innerHeight-w*.75):innerHeight-w*.75-115,0,innerHeight-w*.75)+'px'
-            $('size').value=$('px').value=w
-            $('mini').textContent=w===56?'还原大小':'一键缩小'
-            $('west').setAttribute('aria-pressed',leftward)
-            $('east').setAttribute('aria-pressed',!leftward)
-            const b=pet.getBoundingClientRect()
-            opts.style.left=clamp(b.right-246,6,innerWidth-252)+'px'
-            if(!opts.hidden)reposition()
-            try{localStorage.setItem('dsd-whale-v1',JSON.stringify(pref))}catch{}
+          const $ = (id) => root.getElementById(id),
+            pet = $('pet'),
+            opts = $('opts'),
+            review = $('review'),
+            msg = $('msg')
+          const ctrl = new AbortController(),
+            listen = (name, fn) => window.addEventListener(name, fn, { capture: true, signal: ctrl.signal })
+          let leftward = false,
+            drag = null,
+            busy = false,
+            source = null,
+            timer
+          const picked = new Map(),
+            clamp = (x, a, b) => Math.max(a, Math.min(x, b))
+          let pref = {}
+          try {
+            pref = JSON.parse(localStorage.getItem('dsd-whale-v1')) || {}
+          } catch {}
+          if (typeof pref !== 'object' || Array.isArray(pref)) pref = {}
+          function layout() {
+            const w = clamp(Math.round(+pref.width || 120), 56, 280)
+            leftward = pref.left === true
+            pet.classList.toggle('left', leftward)
+            pet.style.width = w + 'px'
+            pet.style.left =
+              clamp(
+                Number.isFinite(pref.x) ? pref.x * (innerWidth - w) : innerWidth - w - 24,
+                0,
+                innerWidth - w,
+              ) + 'px'
+            pet.style.top =
+              clamp(
+                Number.isFinite(pref.y) ? pref.y * (innerHeight - w * 0.75) : innerHeight - w * 0.75 - 115,
+                0,
+                innerHeight - w * 0.75,
+              ) + 'px'
+            $('size').value = $('px').value = w
+            $('mini').textContent = w === 56 ? '还原大小' : '一键缩小'
+            $('west').setAttribute('aria-pressed', leftward)
+            $('east').setAttribute('aria-pressed', !leftward)
+            const b = pet.getBoundingClientRect()
+            opts.style.left = clamp(b.right - 246, 6, innerWidth - 252) + 'px'
+            if (!opts.hidden) reposition()
+            try {
+              localStorage.setItem('dsd-whale-v1', JSON.stringify(pref))
+            } catch {}
           }
-          const currentVersion='1.1.0-rc.6'
-          const pkgName='dsh-session-delete'
-          const status=$('updateStatus'),updateDialog=$('updateDialog'),installBtn=$('installUpdate')
-          const reposition=()=>{
-            const box=pet.getBoundingClientRect(),height=opts.offsetHeight
-            opts.style.top=clamp(box.top>height+12?box.top-height-6:box.bottom+6,6,innerHeight-height-6)+'px'
+          const pkgName = 'dsh-session-delete'
+          const status = $('updateStatus'),
+            updateDialog = $('updateDialog'),
+            installBtn = $('installUpdate')
+          const reposition = () => {
+            const box = pet.getBoundingClientRect(),
+              height = opts.offsetHeight
+            opts.style.top =
+              clamp(
+                box.top > height + 12 ? box.top - height - 6 : box.bottom + 6,
+                6,
+                innerHeight - height - 6,
+              ) + 'px'
           }
-          function report(message){
-            status.textContent=message
+          function report(message) {
+            status.textContent = message
           }
-          async function installed(){
-            const response=await ctx.remote.pluginManager.listBundles({names:[pkgName]})
-            return response.ok?response.value.find(b=>b.name===pkgName):null
+          async function installed() {
+            const response = await ctx.remote.pluginManager.listBundles({ names: [pkgName] })
+            return response.ok ? response.value.find((b) => b.name === pkgName) : null
           }
-          $('closeUpdate').onclick=()=>updateDialog.close()
-          let checking=false
-          async function checkUpdate(){
-            if(!updateDialog.open)updateDialog.showModal()
-            if(checking)return
-            checking=true
-            installBtn.hidden=$('updateLink').hidden=true
+          $('closeUpdate').onclick = () => updateDialog.close()
+          let checking = false
+          async function checkUpdate() {
+            if (!updateDialog.open) updateDialog.showModal()
+            if (checking) return
+            checking = true
+            installBtn.hidden = $('updateLink').hidden = true
             report('正在读取版本清单…')
-            try{
-              const latest=await send({action:'checkUpdate'})
-              if(!latest.newer){report('GitHub '+latest.version+' · 暂无更新');return}
-              const spec='https://github.com/moka-zhan/dsh-whale-bin#'+latest.sha
-              $('updateLink').value=spec
-              $('updateLink').hidden=false
-              $('updateLink').onclick=e=>e.target.select()
-              const canUpdate=async()=>{
-                const b=await installed().catch(()=>null)
-                return b?.update==='git'&&b.version===currentVersion
-              }
-              if(!await canUpdate()){
-                report('新版 '+latest.version+' · 当前来源不支持直接更新。复制下方地址，备份后通过插件管理重新安装。')
+            try {
+              const latest = await send({ action: 'checkUpdate' })
+              if (!latest.newer) {
+                report('GitHub ' + latest.version + ' · 暂无更新')
                 return
               }
-              installBtn.hidden=false
-              report('新版 '+latest.version+' · 请先备份并结束任务。更新时鲸鱼会暂时消失，请勿退出 Harness。')
-              installBtn.onclick=async()=>{
-                if(busy||checking)return
-                checking=installBtn.disabled=true
-                report('正在更新，请勿退出 Harness…')
-                try{
-                  if(!await canUpdate()){report('安装状态已变化，请重启后检查。');return}
-                  const r=await ctx.remote.pluginManager.updateBundle(pkgName,latest.version,{spec})
-                  if(!r.ok)throw Error()
-                  const {result,restore}=r.value
-                  if(['applied','restart-required'].includes(result.application)){
-                    installBtn.hidden=true
-                    report('更新已安装，请重启 Harness 后核对版本。')
-                  }else if(result.failedAt==='spec-host'){report('Harness 连接 GitHub 失败，旧版未改动。请稍后重试。')}else if(restore){
-                    report(['applied','restart-required'].includes(restore.application)?'更新失败，已回退，请重启核对。':'更新和回退未完成，请检查插件管理。')
-                  }else report('未完成更新，请在插件管理中核对状态。')
-                }catch{report('无法确认结果，请重启并核对版本。')}
-                finally{checking=installBtn.disabled=false}
+              const spec = 'https://github.com/moka-zhan/dsh-whale-bin#' + latest.sha
+              $('updateLink').value = spec
+              $('updateLink').hidden = false
+              $('updateLink').onclick = (e) => e.target.select()
+              const canUpdate = async () => {
+                const b = await installed().catch(() => null)
+                return b?.update === 'git' && b.version === currentVersion
               }
-            }catch(e){report('检查失败 · '+(e.details?.reason||'插件服务未响应，请重启 Harness 后重试')+'。请稍后重试。')}
-            finally{checking=false}
+              if (!(await canUpdate())) {
+                report(
+                  '新版 ' +
+                    latest.version +
+                    ' · 当前来源不支持直接更新。复制下方地址，备份后通过插件管理重新安装。',
+                )
+                return
+              }
+              installBtn.hidden = false
+              report(
+                '新版 ' + latest.version + ' · 请先备份并结束任务。更新时鲸鱼会暂时消失，请勿退出 Harness。',
+              )
+              installBtn.onclick = async () => {
+                if (busy || checking) return
+                checking = installBtn.disabled = true
+                report('正在更新，请勿退出 Harness…')
+                try {
+                  if (!(await canUpdate())) {
+                    report('安装状态已变化，请重启后检查。')
+                    return
+                  }
+                  const r = await ctx.remote.pluginManager.updateBundle(pkgName, latest.version, { spec })
+                  if (!r.ok) throw Error()
+                  const { result, restore } = r.value
+                  if (['applied', 'restart-required'].includes(result.application)) {
+                    installBtn.hidden = true
+                    report('更新已安装，请重启 Harness 后核对版本。')
+                  } else if (result.failedAt === 'spec-host') {
+                    report('Harness 连接 GitHub 失败，旧版未改动。请稍后重试。')
+                  } else if (restore) {
+                    report(
+                      ['applied', 'restart-required'].includes(restore.application)
+                        ? '更新失败，已回退，请重启核对。'
+                        : '更新和回退未完成，请检查插件管理。',
+                    )
+                  } else report('未完成更新，请在插件管理中核对状态。')
+                } catch {
+                  report('无法确认结果，请重启并核对版本。')
+                } finally {
+                  checking = installBtn.disabled = false
+                }
+              }
+            } catch (e) {
+              report(
+                '检查失败 · ' +
+                  (e.details?.reason || '插件服务未响应，请重启 Harness 后重试') +
+                  '。请稍后重试。',
+              )
+            } finally {
+              checking = false
+            }
           }
-          layout();listen('resize',layout)
-          $('west').onclick=()=>{pref.left=true;layout()}
-          $('east').onclick=()=>{pref.left=false;layout()}
-          $('home').onclick=()=>{delete pref.x;delete pref.y;layout()}
-          $('size').oninput=$('px').onchange=e=>{pref.width=clamp(+e.target.value,56,280);layout()}
-          $('mini').onclick=()=>{if(+pref.width===56)pref.width=pref.previous||120;else{pref.previous=pref.width||120;pref.width=56}layout()}
-          $('done').onclick=()=>opts.hidden=true
-          pet.oncontextmenu=e=>{e.preventDefault();opts.hidden=!opts.hidden;layout()}
-          listen('pointerdown',e=>{if(!e.composedPath().includes(host))opts.hidden=true})
-          pet.onpointerdown=e=>{
-            if(e.button||busy)taps=0
-            if(e.button||busy)return
-            opts.hidden=true
-            drag={x:e.clientX,y:e.clientY,b:pet.getBoundingClientRect()}
+          layout()
+          listen('resize', layout)
+          $('west').onclick = () => {
+            pref.left = true
+            layout()
+          }
+          $('east').onclick = () => {
+            pref.left = false
+            layout()
+          }
+          $('home').onclick = () => {
+            delete pref.x
+            delete pref.y
+            layout()
+          }
+          $('size').oninput = $('px').onchange = (e) => {
+            pref.width = clamp(+e.target.value, 56, 280)
+            layout()
+          }
+          $('mini').onclick = () => {
+            if (+pref.width === 56) pref.width = pref.previous || 120
+            else {
+              pref.previous = pref.width || 120
+              pref.width = 56
+            }
+            layout()
+          }
+          $('done').onclick = () => (opts.hidden = true)
+          pet.oncontextmenu = (e) => {
+            e.preventDefault()
+            opts.hidden = !opts.hidden
+            layout()
+          }
+          listen('pointerdown', (e) => {
+            if (!e.composedPath().includes(host)) opts.hidden = true
+          })
+          pet.onpointerdown = (e) => {
+            if (e.button || busy) taps = 0
+            if (e.button || busy) return
+            opts.hidden = true
+            drag = { x: e.clientX, y: e.clientY, b: pet.getBoundingClientRect() }
             pet.setPointerCapture(e.pointerId)
           }
-          pet.onpointermove=e=>{
-            if(!drag)return
-            const dx=e.clientX-drag.x,dy=e.clientY-drag.y,b=drag.b
-            if(!drag.moved&&Math.hypot(dx,dy)<5)return
-            drag.moved=true
-            pref.x=clamp((b.left+dx)/Math.max(1,innerWidth-b.width),0,1)
-            pref.y=clamp((b.top+dy)/Math.max(1,innerHeight-b.height),0,1)
+          pet.onpointermove = (e) => {
+            if (!drag) return
+            const dx = e.clientX - drag.x,
+              dy = e.clientY - drag.y,
+              b = drag.b
+            if (!drag.moved && Math.hypot(dx, dy) < 5) return
+            drag.moved = true
+            pref.x = clamp((b.left + dx) / Math.max(1, innerWidth - b.width), 0, 1)
+            pref.y = clamp((b.top + dy) / Math.max(1, innerHeight - b.height), 0, 1)
             layout()
           }
-          let taps=0
-          pet.onpointerup=e=>{
-            const d=drag
-            drag=null
-            if(!d||d.moved||e.button!==0||busy){taps=0;return}
-            taps=Math.min(taps+1,2)
-          }
-          pet.onpointercancel=()=>{drag=null;taps=0}
-          pet.ondblclick=e=>{
-            e.preventDefault()
-            const ready=taps===2
-            taps=0
-            if(ready&&!busy&&e.button===0)openManager()
-          }
-          pet.onlostpointercapture=()=>drag=null
-          pet.onkeydown=e=>{if(e.key==='Enter')openManager()}
-          function mouth(n){
- const d='M'+(209-7*n)+' 144 C225 '+(133-18*n)+' 259 '+(112-9*n)+' '+(280+5*n)+' 122 C'+(257+30*n)+' '+(113+58*n)+' 237 '+(126+76*n)+' '+(209-7*n)+' 144Z'
- $('mouth').setAttribute('d',d);$('cut').setAttribute('d',d)
-}
-let open=0,aim=0
-function animate(){open+=(aim-open)*.24;if(Math.abs(aim-open)<.002)open=aim;mouth(open);if(open!==aim)requestAnimationFrame(animate)}
-function gape(n){aim=n;animate()}
-mouth(0)
-function fountain(){
- const head=$('spray')
- head.getAnimations().forEach(a=>a.cancel())
- head.animate(['scale(.8)','scale(.85,.15)','scale(1.48,1.9)','scale(1.3,1.45)','scale(.76,.66)','scale(.8)'].map(transform=>({transform})),{duration:820,easing:'ease-in-out'})
- const b=pet.getBoundingClientRect(),u=Math.max(.52,b.width/300)
- for(let i=-4;i<=4;i++){
- const d=document.createElement('i'),x=i*19*u,y=-(94-Math.abs(i)*10+i%2*12)*u
- d.style.cssText='position:fixed;pointer-events:none;z-index:10005;background:#65c7ff;border:1px solid #3783bf;box-shadow:inset 2px 2px #ffffffaa;border-radius:70% 40% 60% 50%;width:'+10*u+'px;height:'+14*u+'px;left:'+(b.left+b.width*(leftward ? .367 : .633)-5*u)+'px;top:'+(b.top+b.height*.19)+'px'
- document.body.append(d)
- d.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,offset:.4,transform:'translate('+x*.65+'px,'+y+'px) rotate('+i*13+'deg)'},{opacity:0,transform:'translate('+x*1.35+'px,8px) scale(.35)'}],{delay:165+Math.abs(i)*18,duration:690,fill:'both',easing:'ease-in-out'}).onfinish=()=>d.remove()
- }
-}
-
-          function notify(on){
-            pref.muted=!on
-            $('alerts').checked=on
-            $('mute').checked=!on
-            layout()
-          }
-          $('alerts').checked=!pref.muted
-          $('alerts').onchange=e=>notify(e.target.checked)
-          $('mute').onchange=e=>notify(!e.target.checked)
-          function tell(text,keys=[],success=false){
-            if(success&&pref.muted)return
-            $('quiet').hidden=!success
-            $('undo').hidden=!keys.length
-            $('undo').onclick=async()=>{
-              if(busy)return
-              busy=true
-              clearTimeout(timer)
-              $('undo').hidden=true
-              let n=0
-              try{
-                for(const key of keys){await send({action:'restore',key});n++}
-                await ctx.sessions.refresh()
-                tell('已恢复 '+n+' 条')
-              }catch{tell('已恢复 '+n+' 条，请核对回收站和侧栏。')}
-              finally{busy=false}
+          let taps = 0
+          pet.onpointerup = (e) => {
+            const d = drag
+            drag = null
+            if (!d || d.moved || e.button !== 0 || busy) {
+              taps = 0
+              return
             }
-            clearTimeout(timer);msg.hidden=false;msg.firstChild.textContent=text
-            timer=setTimeout(()=>msg.hidden=true,9500)
+            taps = Math.min(taps + 1, 2)
           }
-          msg.lastChild.onclick=()=>msg.hidden=true
-          const marker=e=>e.target.closest?.('[role="treeitem"]')?.querySelector('.dsd-row-action[data-dsd]')
-          let selecting=false,pending=[]
-          function paint(){
-            const label=selecting?'取消'+(picked.size?' '+picked.size:''):'批量'
-            if(bulk.textContent!==label)bulk.textContent=label
-            if(!selecting){document.querySelectorAll('.dsd-box').forEach(x=>x.remove());return}
-            for(const el of document.querySelectorAll('[data-dsd]')){
-              const row=el.closest('[role="treeitem"]')
-              if(!row)continue
-              let box=row.querySelector('.dsd-box')
-              if(!box){
-                box=document.createElement('span');box.className='dsd-box'
-                box.setAttribute('role','checkbox');box.tabIndex=0
-                box.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();box.click()}}
+          pet.onpointercancel = () => {
+            drag = null
+            taps = 0
+          }
+          pet.ondblclick = (e) => {
+            e.preventDefault()
+            const ready = taps === 2
+            taps = 0
+            if (ready && !busy && e.button === 0) openManager()
+          }
+          pet.onlostpointercapture = () => (drag = null)
+          pet.onkeydown = (e) => {
+            if (e.key === 'Enter') openManager()
+          }
+          function mouth(n) {
+            const d =
+              'M' +
+              (209 - 7 * n) +
+              ' 144 C225 ' +
+              (133 - 18 * n) +
+              ' 259 ' +
+              (112 - 9 * n) +
+              ' ' +
+              (280 + 5 * n) +
+              ' 122 C' +
+              (257 + 30 * n) +
+              ' ' +
+              (113 + 58 * n) +
+              ' 237 ' +
+              (126 + 76 * n) +
+              ' ' +
+              (209 - 7 * n) +
+              ' 144Z'
+            $('mouth').setAttribute('d', d)
+            $('cut').setAttribute('d', d)
+          }
+          let open = 0,
+            aim = 0
+          function animate() {
+            open += (aim - open) * 0.24
+            if (Math.abs(aim - open) < 0.002) open = aim
+            mouth(open)
+            if (open !== aim) requestAnimationFrame(animate)
+          }
+          function gape(n) {
+            aim = n
+            animate()
+          }
+          mouth(0)
+          function fountain() {
+            const head = $('spray')
+            head.getAnimations().forEach((a) => a.cancel())
+            head.animate(
+              [
+                'scale(.8)',
+                'scale(.85,.15)',
+                'scale(1.48,1.9)',
+                'scale(1.3,1.45)',
+                'scale(.76,.66)',
+                'scale(.8)',
+              ].map((transform) => ({ transform })),
+              { duration: 820, easing: 'ease-in-out' },
+            )
+            const b = pet.getBoundingClientRect(),
+              u = Math.max(0.52, b.width / 300)
+            for (let i = -4; i <= 4; i++) {
+              const d = document.createElement('i'),
+                x = i * 19 * u,
+                y = -(94 - Math.abs(i) * 10 + (i % 2) * 12) * u
+              d.style.cssText =
+                'position:fixed;pointer-events:none;z-index:10005;background:#65c7ff;border:1px solid #3783bf;box-shadow:inset 2px 2px #ffffffaa;border-radius:70% 40% 60% 50%;width:' +
+                10 * u +
+                'px;height:' +
+                14 * u +
+                'px;left:' +
+                (b.left + b.width * (leftward ? 0.367 : 0.633) - 5 * u) +
+                'px;top:' +
+                (b.top + b.height * 0.19) +
+                'px'
+              document.body.append(d)
+              d.animate(
+                [
+                  { opacity: 0, transform: 'scale(.2)' },
+                  {
+                    opacity: 1,
+                    offset: 0.4,
+                    transform: 'translate(' + x * 0.65 + 'px,' + y + 'px) rotate(' + i * 13 + 'deg)',
+                  },
+                  { opacity: 0, transform: 'translate(' + x * 1.35 + 'px,8px) scale(.35)' },
+                ],
+                { delay: 165 + Math.abs(i) * 18, duration: 690, fill: 'both', easing: 'ease-in-out' },
+              ).onfinish = () => d.remove()
+            }
+          }
+
+          function notify(on) {
+            pref.muted = !on
+            $('alerts').checked = on
+            $('mute').checked = !on
+            layout()
+          }
+          $('alerts').checked = !pref.muted
+          $('alerts').onchange = (e) => notify(e.target.checked)
+          $('mute').onchange = (e) => notify(!e.target.checked)
+          function tell(text, keys = [], success = false) {
+            if (success && pref.muted) return
+            $('quiet').hidden = !success
+            $('undo').hidden = !keys.length
+            $('undo').onclick = async () => {
+              if (busy) return
+              busy = true
+              clearTimeout(timer)
+              $('undo').hidden = true
+              let n = 0
+              try {
+                for (const key of keys) {
+                  await send({ action: 'restore', key })
+                  n++
+                }
+                await ctx.sessions.refresh()
+                tell('已恢复 ' + n + ' 条')
+              } catch {
+                tell('已恢复 ' + n + ' 条，请核对回收站和侧栏。')
+              } finally {
+                busy = false
+              }
+            }
+            clearTimeout(timer)
+            msg.hidden = false
+            msg.firstChild.textContent = text
+            timer = setTimeout(() => (msg.hidden = true), 9500)
+          }
+          msg.lastChild.onclick = () => (msg.hidden = true)
+          const marker = (e) =>
+            e.target.closest?.('[role="treeitem"]')?.querySelector('.dsd-row-action[data-dsd]')
+          let selecting = false,
+            pending = []
+          function paint() {
+            const label = selecting ? '取消' + (picked.size ? ' ' + picked.size : '') : '批量'
+            if (bulk.textContent !== label) bulk.textContent = label
+            if (!selecting) {
+              document.querySelectorAll('.dsd-box').forEach((x) => x.remove())
+              return
+            }
+            for (const el of document.querySelectorAll('[data-dsd]')) {
+              const row = el.closest('[role="treeitem"]')
+              if (!row) continue
+              let box = row.querySelector('.dsd-box')
+              if (!box) {
+                box = document.createElement('span')
+                box.className = 'dsd-box'
+                box.setAttribute('role', 'checkbox')
+                box.tabIndex = 0
+                box.onkeydown = (e) => {
+                  if (['Enter', ' '].includes(e.key)) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    box.click()
+                  }
+                }
                 row.prepend(box)
               }
-              box.setAttribute('aria-label',el.dataset.title)
-              box.setAttribute('aria-checked',String(picked.has(el.dataset.dsd)))
+              box.setAttribute('aria-label', el.dataset.title)
+              box.setAttribute('aria-checked', String(picked.has(el.dataset.dsd)))
             }
           }
-          function multi(on=true){opts.hidden=true;selecting=on;picked.clear();paint()}
-          $('many').onclick=()=>multi()
-          $('cancel').onclick=()=>review.close()
-          listen('keydown',e=>{if(e.key==='Escape'&&!review.open){opts.hidden=true;multi(false)}})
-          listen('click',e=>{
-            if(!selecting)return
-            const el=marker(e);if(!el)return
-            e.preventDefault();e.stopImmediatePropagation()
-            if(e.target.closest('.dsd-row-action')){
-              if(!picked.size){tell('请先勾选需要移入回收站的对话');return}
-              pending=[...picked]
-              review.querySelector('strong').textContent='将已勾选的 '+pending.length+' 条对话移入回收站？'
-              review.querySelector('ol').replaceChildren(...pending.map(([id,title])=>{
-                const li=document.createElement('li');li.textContent=title+' · '+id;return li
-              }))
-              review.showModal();$('cancel').focus();return
+          function multi(on = true) {
+            opts.hidden = true
+            selecting = on
+            picked.clear()
+            paint()
+          }
+          $('many').onclick = () => multi()
+          $('cancel').onclick = () => review.close()
+          listen('keydown', (e) => {
+            if (e.key === 'Escape' && !review.open) {
+              opts.hidden = true
+              multi(false)
             }
-            const id=el.dataset.dsd
-            if(picked.has(id))picked.delete(id);else picked.set(id,el.dataset.title)
+          })
+          listen('click', (e) => {
+            if (!selecting) return
+            const el = marker(e)
+            if (!el) return
+            e.preventDefault()
+            e.stopImmediatePropagation()
+            if (e.target.closest('.dsd-row-action')) {
+              if (!picked.size) {
+                tell('请先勾选需要移入回收站的对话')
+                return
+              }
+              pending = [...picked]
+              review.querySelector('strong').textContent =
+                '将已勾选的 ' + pending.length + ' 条对话移入回收站？'
+              review.querySelector('ol').replaceChildren(
+                ...pending.map(([id, title]) => {
+                  const li = document.createElement('li')
+                  li.textContent = title + ' · ' + id
+                  return li
+                }),
+              )
+              review.showModal()
+              $('cancel').focus()
+              return
+            }
+            const id = el.dataset.dsd
+            if (picked.has(id)) picked.delete(id)
+            else picked.set(id, el.dataset.title)
             paint()
           })
-          const bulk=document.createElement('button')
-          bulk.type='button';bulk.className='dsd-multi';bulk.title='批量选择对话'
-          bulk.textContent='批量'
-          bulk.style.cssText='flex:none;cursor:pointer;border:0;background:transparent;color:inherit;font-size:12px;white-space:nowrap;padding:4px'
-          bulk.onclick=()=>multi(!selecting)
-          const sheet=document.createElement('style')
-          sheet.textContent='[class*="_headerActions"]:has(>.dsd-multi):not([class*="_headerActionsHidden"]){max-width:104px}.dsd-multi:hover{background:#8196af40!important;border-radius:6px}'
+          const bulk = document.createElement('button')
+          bulk.type = 'button'
+          bulk.className = 'dsd-multi'
+          bulk.title = '批量选择对话'
+          bulk.textContent = '批量'
+          bulk.style.cssText =
+            'flex:none;cursor:pointer;border:0;background:transparent;color:inherit;font-size:12px;white-space:nowrap;padding:4px'
+          bulk.onclick = () => multi(!selecting)
+          const sheet = document.createElement('style')
+          sheet.textContent =
+            '[class*="_headerActions"]:has(>.dsd-multi):not([class*="_headerActionsHidden"]){max-width:104px}.dsd-multi:hover{background:#8196af40!important;border-radius:6px}'
           document.head.append(sheet)
-          function mount(){
-            if(bulk.isConnected)return
-            const header=document.querySelector('[class*="_searchSlot"] + [class*="_headerActions"]')
-            if(header)header.prepend(bulk)
+          function mount() {
+            if (bulk.isConnected) return
+            const header = document.querySelector('[class*="_searchSlot"] + [class*="_headerActions"]')
+            if (header) header.prepend(bulk)
           }
           mount()
-          const observer=new MutationObserver(()=>{mount();if(selecting)paint()})
-          observer.observe(document.body,{childList:true,subtree:true})
-          async function eat(entries){
-            if(busy||!entries.length)return
-            busy=true;multi(false);opts.hidden=true;msg.hidden=true
-            const done=[],errors=[]
-            let warnings=0
-            try{
-              for(const [id,title] of entries){
-                try{
-                  const main=isMainView(id),ws=main&&workspaceIdOf(id)
-                  const result=await send({sessionId:id,title:title||id})
-                  if(!result?.deleted)throw createClientError('gone','会话已不存在')
+          const observer = new MutationObserver(() => {
+            mount()
+            if (selecting) paint()
+          })
+          observer.observe(document.body, { childList: true, subtree: true })
+          async function eat(entries) {
+            if (busy || !entries.length) return
+            busy = true
+            multi(false)
+            opts.hidden = true
+            msg.hidden = true
+            const done = [],
+              errors = []
+            let warnings = 0
+            try {
+              for (const [id, title] of entries) {
+                try {
+                  const main = isMainView(id),
+                    ws = main && workspaceIdOf(id)
+                  const result = await send({ sessionId: id, title: title || id })
+                  if (!result?.deleted) throw createClientError('gone', '会话已不存在')
                   done.push(result.key)
-                  if(result.warnings?.length)warnings++
-                  if(main)try{ctx.uiWorkspace.startSession(ws)}catch{}
-                }catch(e){errors.push(errorText(e));if(['partial','network'].includes(e.code))break}
+                  if (result.warnings?.length) warnings++
+                  if (main)
+                    try {
+                      ctx.uiWorkspace.startSession(ws)
+                    } catch {}
+                } catch (e) {
+                  errors.push(errorText(e))
+                  if (['partial', 'network'].includes(e.code)) break
+                }
               }
-              if(done.length){
-                pet.classList.add('eat');fountain();setTimeout(()=>pet.classList.remove('eat'),530)
-                try{await ctx.sessions.refresh()}catch{errors.push('请刷新列表')}
+              if (done.length) {
+                pet.classList.add('eat')
+                fountain()
+                setTimeout(() => pet.classList.remove('eat'), 530)
+                try {
+                  await ctx.sessions.refresh()
+                } catch {
+                  errors.push('请刷新列表')
+                }
               }
-              tell('已移入回收站 '+done.length+' / '+entries.length+' 条，双击鲸鱼可恢复。'+(warnings?'有清理警告。':'')+(errors[0]||''),done.filter(Boolean),!errors.length&&!warnings&&done.length===entries.length)
-            }finally{busy=false}
+              tell(
+                '已移入回收站 ' +
+                  done.length +
+                  ' / ' +
+                  entries.length +
+                  ' 条，双击鲸鱼可恢复。' +
+                  (warnings ? '有清理警告。' : '') +
+                  (errors[0] || ''),
+                done.filter(Boolean),
+                !errors.length && !warnings && done.length === entries.length,
+              )
+            } finally {
+              busy = false
+            }
           }
-          $('commit').onclick=()=>{review.close();eat(pending)}
-          function hover(on){pet.classList.toggle('hungry',on);$('call').hidden=!on;gape(on?1:0)}
-          const type='application/x-dsh-session'
-          listen('dragstart',e=>{const el=marker(e);source=el?[el.dataset.dsd,el.dataset.title]:null})
-          listen('dragend',()=>{source=null;hover(false)})
-          pet.ondragover=e=>{
-            if(!source||busy||!e.dataTransfer.types.includes(type))return
-            e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='copy'
-            if($('call').hidden)hover(true)
+          $('commit').onclick = () => {
+            review.close()
+            eat(pending)
           }
-          pet.ondragleave=()=>hover(false)
-          pet.ondrop=e=>{
-            e.preventDefault();e.stopPropagation();hover(false)
-            const id=e.dataTransfer.getData(type)
-            if(!source||source[0]!==id||busy)return
-            if(selecting&&!picked.has(id)){source=null;tell("请拖动已勾选的对话");return}
-            const entries=picked.has(id)?[...picked]:[source];source=null
+          function hover(on) {
+            pet.classList.toggle('hungry', on)
+            $('call').hidden = !on
+            gape(on ? 1 : 0)
+          }
+          const type = 'application/x-dsh-session'
+          listen('dragstart', (e) => {
+            const el = marker(e)
+            source = el ? [el.dataset.dsd, el.dataset.title] : null
+          })
+          listen('dragend', () => {
+            source = null
+            hover(false)
+          })
+          pet.ondragover = (e) => {
+            if (!source || busy || !e.dataTransfer.types.includes(type)) return
+            e.preventDefault()
+            e.stopPropagation()
+            e.dataTransfer.dropEffect = 'copy'
+            if ($('call').hidden) hover(true)
+          }
+          pet.ondragleave = () => hover(false)
+          pet.ondrop = (e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            hover(false)
+            const id = e.dataTransfer.getData(type)
+            if (!source || source[0] !== id || busy) return
+            if (selecting && !picked.has(id)) {
+              source = null
+              tell('请拖动已勾选的对话')
+              return
+            }
+            const entries = picked.has(id) ? [...picked] : [source]
+            source = null
             eat(entries)
           }
-          whale={multi,checkUpdate,settings(){opts.hidden=false;layout()}}
-          return ()=>{observer.disconnect();bulk.remove();sheet.remove();ctrl.abort();clearTimeout(timer);host.remove();multi(false)}
+          whale = {
+            multi,
+            checkUpdate,
+            settings() {
+              opts.hidden = false
+              layout()
+            },
+          }
+          return () => {
+            observer.disconnect()
+            bulk.remove()
+            sheet.remove()
+            ctrl.abort()
+            clearTimeout(timer)
+            host.remove()
+            multi(false)
+          }
         }
-        ctx.effect(installWhale,'dsd: whale')
+        ctx.effect(installWhale, 'dsd: whale')
 
-        function openManager(){
-          if(document.querySelector('dialog.dsd-manager'))return
+        function openManager() {
+          if (document.querySelector('dialog.dsd-manager')) return
           whale.multi(false)
 
-          const host=document.createElement('dialog')
-          host.className='dsd-manager';host.style.cssText='padding:0;border:0;background:transparent;border-radius:18px;max-width:98vw;max-height:96vh;'
+          const host = document.createElement('dialog')
+          host.className = 'dsd-manager'
+          host.style.cssText =
+            'padding:0;border:0;background:transparent;border-radius:18px;max-width:98vw;max-height:96vh;'
           document.body.append(host)
-          host.onclose=()=>host.remove()
+          host.onclose = () => host.remove()
           host.showModal()
-          manager(host,{
-            settings:()=>whale.settings(),
-            async load(){
+          manager(host, {
+            settings: () => whale.settings(),
+            async load() {
               await ctx.sessions.refresh()
-              const state=ctx.sessions.list.getSnapshot(); const entries=state.ids.map(id=>[id,state.byId[id]])
-              const list=entries.filter(([id,s])=>s&&s.origin!=='subagent').map(([id,s])=>({id,title:typeof s.title==='string'&&s.title.trim()?s.title:s.displayTitle||id}))
-              const archived=ctx.workspaces.list.getSnapshot().archivedSessionIds||[]
-              return [list.filter(x=>archived.includes(x.id)),await send({action:'list'})]
+              const state = ctx.sessions.list.getSnapshot()
+              const entries = state.ids.map((id) => [id, state.byId[id]])
+              const list = entries
+                .filter(([id, s]) => s && s.origin !== 'subagent')
+                .map(([id, s]) => ({
+                  id,
+                  title: typeof s.title === 'string' && s.title.trim() ? s.title : s.displayTitle || id,
+                }))
+              const archived = ctx.workspaces.list.getSnapshot().archivedSessionIds || []
+              return [list.filter((x) => archived.includes(x.id)), await send({ action: 'list' })]
             },
-            async run(action,item){
+            async run(action, item) {
               try {
-                if(!item.key){
-                  if(!ctx.workspaces.list.getSnapshot().archivedSessionIds.includes(item.id))throw createClientError('gone','归档状态已变化')
-                  if(action==='unarchive')return await ctx.workspaces.unarchiveSession(item.id)
-                  if(action==='purge'){
-                    const staged=await send({sessionId:item.id,title:item.title})
-                    if(!staged?.key||!staged.deleted)throw createClientError('gone','请刷新')
-                    try{await send({action:'purge',key:staged.key,confirm:true})}
-                    catch{throw createClientError('partial','请核对回收站')}
+                if (!item.key) {
+                  if (!ctx.workspaces.list.getSnapshot().archivedSessionIds.includes(item.id))
+                    throw createClientError('gone', '归档状态已变化')
+                  if (action === 'unarchive') return await ctx.workspaces.unarchiveSession(item.id)
+                  if (action === 'purge') {
+                    const staged = await send({ sessionId: item.id, title: item.title })
+                    if (!staged?.key || !staged.deleted) throw createClientError('gone', '请刷新')
+                    try {
+                      await send({ action: 'purge', key: staged.key, confirm: true })
+                    } catch {
+                      throw createClientError('partial', '请核对回收站')
+                    }
                     return staged
                   }
                 }
-                const main=action==='move'&&isMainView(item.id)
-                const ws=main?workspaceIdOf(item.id):null
-                const value=await send(action==='move'?{sessionId:item.id,title:item.title}:{action,key:item.key,confirm:action==='purge'})
-                if(value?.alreadyGone)throw createClientError('gone','会话已不存在')
-                if(main)try{ctx.uiWorkspace.startSession(ws)}catch{}
+                const main = action === 'move' && isMainView(item.id)
+                const ws = main ? workspaceIdOf(item.id) : null
+                const value = await send(
+                  action === 'move'
+                    ? { sessionId: item.id, title: item.title }
+                    : { action, key: item.key, confirm: action === 'purge' },
+                )
+                if (value?.alreadyGone) throw createClientError('gone', '会话已不存在')
+                if (main)
+                  try {
+                    ctx.uiWorkspace.startSession(ws)
+                  } catch {}
                 return value
-              }catch(e){
-                e.message=({active:'任务运行中',live:'会话占用中',conflict:'存在同 ID 记录',partial:'操作不完整，请停止并检查备份',network:'连接中断，结果未知',gone:'会话已不存在'})[e.code]||'请刷新后核实'
+              } catch (e) {
+                e.message =
+                  {
+                    active: '任务运行中',
+                    live: '会话占用中',
+                    conflict: '存在同 ID 记录',
+                    partial: '操作不完整，请停止并检查备份',
+                    network: '连接中断，结果未知',
+                    gone: '会话已不存在',
+                  }[e.code] || '请刷新后核实'
                 throw e
               }
-            }
+            },
           })
         }
         function DeleteRowButton(props) {
           const sessionId = props.sessionId
           let summary
-          try { summary = props.useSessions(state => state.byId[sessionId]) } catch { summary = undefined }
+          try {
+            summary = props.useSessions((state) => state.byId[sessionId])
+          } catch {
+            summary = undefined
+          }
           if (summary && summary.origin === 'subagent') return null
           const label = props.t('action.delete')
-          return h('button', {
-            type: 'button',
-            className: 'dsd-row-action', 'data-dsd':sessionId,'data-title':props.displayTitle||sessionId,
-            'aria-label': label,
-            title: label,
-            onClick(event) {
-              event.preventDefault()
-              event.stopPropagation()
-              requestDelete(sessionId, props.displayTitle)
+          return h(
+            'button',
+            {
+              type: 'button',
+              className: 'dsd-row-action',
+              'data-dsd': sessionId,
+              'data-title': props.displayTitle || sessionId,
+              'aria-label': label,
+              title: label,
+              onClick(event) {
+                event.preventDefault()
+                event.stopPropagation()
+                requestDelete(sessionId, props.displayTitle)
+              },
             },
-          }, h(TrashIcon, { size: 14 }))
+            h(TrashIcon, { size: 14 }),
+          )
         }
 
         function DeleteSessionDialog() {
-          const request = React.useSyncExternalStore(dialogStore.subscribe, dialogStore.getSnapshot, dialogStore.getSnapshot)
+          const request = React.useSyncExternalStore(
+            dialogStore.subscribe,
+            dialogStore.getSnapshot,
+            dialogStore.getSnapshot,
+          )
           const [busy, setBusy] = React.useState(false)
           const [error, setError] = React.useState(null)
           const dialogRef = React.useRef(null)
@@ -964,7 +1488,11 @@ function fountain(){
                 return
               }
               if (event.key !== 'Tab') return
-              const focusable = [...dialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+              const focusable = [
+                ...dialog.querySelectorAll(
+                  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                ),
+              ]
               if (focusable.length === 0) {
                 event.preventDefault()
                 return
@@ -986,7 +1514,11 @@ function fountain(){
             return () => {
               document.removeEventListener('keydown', onKeyDown, true)
               if (previous && typeof previous.focus === 'function' && previous.isConnected) {
-                try { previous.focus() } catch { /* previous control is gone */ }
+                try {
+                  previous.focus()
+                } catch {
+                  /* previous control is gone */
+                }
               }
             }
           }, [request])
@@ -1007,7 +1539,7 @@ function fountain(){
             setBusy(true)
             setError(null)
             try {
-              const result = await send({sessionId:current.sessionId,title:current.displayTitle})
+              const result = await send({ sessionId: current.sessionId, title: current.displayTitle })
               const warned = Boolean(result?.warnings?.length)
               let refreshFailed = false
               try {
@@ -1022,108 +1554,217 @@ function fountain(){
                 }
               }
               if (current.wasMain) {
-                try { ctx.uiWorkspace.startSession(current.workspaceId) } catch (navigationError) { console.warn('[dsh-session-delete] navigating away failed:', navigationError) }
+                try {
+                  ctx.uiWorkspace.startSession(current.workspaceId)
+                } catch (navigationError) {
+                  console.warn('[dsh-session-delete] navigating away failed:', navigationError)
+                }
               }
               busyRef.current = false
               setBusy(false)
               dialogStore.set(null)
               setError(null)
-              const message = warned ? 'toast.warning' : result?.alreadyGone ? 'toast.gone'
-                : refreshFailed ? 'toast.refreshWarning' : 'toast.deleted'
-              try { ctx.contextMenus.notify(t(message), !refreshFailed && !warned) } catch { /* notice is optional */ }
+              const message = warned
+                ? 'toast.warning'
+                : result?.alreadyGone
+                  ? 'toast.gone'
+                  : refreshFailed
+                    ? 'toast.refreshWarning'
+                    : 'toast.deleted'
+              try {
+                ctx.contextMenus.notify(t(message), !refreshFailed && !warned)
+              } catch {
+                /* notice is optional */
+              }
             } catch (deleteError) {
               console.warn('[dsh-session-delete] delete failed:', deleteError)
-              try { await ctx.sessions.refresh() } catch { /* keep the error visible */ }
+              try {
+                await ctx.sessions.refresh()
+              } catch {
+                /* keep the error visible */
+              }
               busyRef.current = false
               setBusy(false)
               setError(errorText(deleteError))
             }
           }
 
-          const bodyContent = (error !== null || busy)
-            ? h('div', { className: 'dsd-modal-body' },
-              busy ? h('div', { className: 'dsd-modal-status', role: 'status' }, t('dialog.deleting')) : null,
-              error !== null ? h('div', { className: 'dsd-modal-error', role: 'alert' }, error) : null)
-            : null
+          const bodyContent =
+            error !== null || busy
+              ? h(
+                  'div',
+                  { className: 'dsd-modal-body' },
+                  busy
+                    ? h('div', { className: 'dsd-modal-status', role: 'status' }, t('dialog.deleting'))
+                    : null,
+                  error !== null ? h('div', { className: 'dsd-modal-error', role: 'alert' }, error) : null,
+                )
+              : null
 
           return ReactDOM.createPortal(
-            h('div', { className: 'dsd-modal-root', role: 'presentation' },
+            h(
+              'div',
+              { className: 'dsd-modal-root', role: 'presentation' },
               h('div', {
-                className: 'dsd-modal-mask', 'aria-hidden': 'true',
-                onClick: () => { if (!busyRef.current) close() },
+                className: 'dsd-modal-mask',
+                'aria-hidden': 'true',
+                onClick: () => {
+                  if (!busyRef.current) close()
+                },
               }),
-              h('div', {
-                ref: dialogRef, tabIndex: -1, className: 'dsd-modal-dialog',
-                role: 'dialog', 'aria-modal': 'true', 'aria-label': t('dialog.title'),
-              },
-              h('div', { className: 'dsd-modal-content' },
-                h('div', { className: 'dsd-modal-header' },
-                  h('h2', { className: 'dsd-modal-title' }, t('dialog.title')),
-                  h('button', {
-                    type: 'button', className: 'dsd-modal-close', 'aria-label': t('dialog.close'),
-                    disabled: busy, onClick: close,
-                  }, h(CloseIcon, { size: 14 }))),
-                h('p', { className: 'dsd-modal-desc' }, t('dialog.desc', { title })),
-                h('p', { className: 'dsd-modal-hint' }, t('dialog.hint')),
-                bodyContent),
-              h('div', { className: 'dsd-modal-footer' },
-                h('button', {
-                  ref: cancelRef, type: 'button', className: 'dsd-btn', disabled: busy, onClick: close,
-                }, t('dialog.cancel')),
-                h('button', {
-                  type: 'button', className: 'dsd-btn dsd-btn-danger', disabled: busy, onClick: confirm,
-                }, busy ? t('dialog.deleting') : t('dialog.confirm'))))),
+              h(
+                'div',
+                {
+                  ref: dialogRef,
+                  tabIndex: -1,
+                  className: 'dsd-modal-dialog',
+                  role: 'dialog',
+                  'aria-modal': 'true',
+                  'aria-label': t('dialog.title'),
+                },
+                h(
+                  'div',
+                  { className: 'dsd-modal-content' },
+                  h(
+                    'div',
+                    { className: 'dsd-modal-header' },
+                    h('h2', { className: 'dsd-modal-title' }, t('dialog.title')),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'dsd-modal-close',
+                        'aria-label': t('dialog.close'),
+                        disabled: busy,
+                        onClick: close,
+                      },
+                      h(CloseIcon, { size: 14 }),
+                    ),
+                  ),
+                  h('p', { className: 'dsd-modal-desc' }, t('dialog.desc', { title })),
+                  h('p', { className: 'dsd-modal-hint' }, t('dialog.hint')),
+                  bodyContent,
+                ),
+                h(
+                  'div',
+                  { className: 'dsd-modal-footer' },
+                  h(
+                    'button',
+                    {
+                      ref: cancelRef,
+                      type: 'button',
+                      className: 'dsd-btn',
+                      disabled: busy,
+                      onClick: close,
+                    },
+                    t('dialog.cancel'),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsd-btn dsd-btn-danger',
+                      disabled: busy,
+                      onClick: confirm,
+                    },
+                    busy ? t('dialog.deleting') : t('dialog.confirm'),
+                  ),
+                ),
+              ),
+            ),
             document.body,
           )
         }
 
-        ctx.slots.inject('plugins.detail.actions', () => ctx.slots.register({
-          name:'plugins.detail.actions', id:'dsh-session-delete.update', order:100, label:'检查更新',
-        }, ({subject}) => {
-          if(subject?.kind!=='bundle'||subject.pkg?.name!==NS)return null
-          return h('button',{type:'button',onClick:()=>whale?.checkUpdate(),
-            style:{height:32,padding:'0 12px',border:'1px solid #94bcee',borderRadius:7,
-              color:'#174e9a',background:'#edf5ff',fontSize:14,whiteSpace:'nowrap',cursor:'pointer'}
-          },'检查更新')
-        }))
+        ctx.slots.inject('plugins.detail.actions', () =>
+          ctx.slots.register(
+            {
+              name: 'plugins.detail.actions',
+              id: 'dsh-session-delete.update',
+              order: 100,
+              label: '检查更新',
+            },
+            ({ subject }) => {
+              if (subject?.kind !== 'bundle' || subject.pkg?.name !== NS) return null
+              return h(
+                'button',
+                {
+                  type: 'button',
+                  onClick: () => whale?.checkUpdate(),
+                  style: {
+                    height: 32,
+                    padding: '0 12px',
+                    border: '1px solid #94bcee',
+                    borderRadius: 7,
+                    color: '#174e9a',
+                    background: '#edf5ff',
+                    fontSize: 14,
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                  },
+                },
+                '检查更新',
+              )
+            },
+          ),
+        )
 
-        ctx.slots.inject('contextMenu.icon', () => ctx.slots.register(
-          { name: 'contextMenu.icon', key: 'dsh-session-delete.trash' },
-          props => h(TrashIcon, { size: props && typeof props.size === 'number' ? props.size : 16 }),
-        ))
+        ctx.slots.inject('contextMenu.icon', () =>
+          ctx.slots.register({ name: 'contextMenu.icon', key: 'dsh-session-delete.trash' }, (props) =>
+            h(TrashIcon, { size: props && typeof props.size === 'number' ? props.size : 16 }),
+          ),
+        )
 
-        ctx.slots.inject('sidebar.workspaces.session.row.action', () => ctx.slots.register({
-          name: 'sidebar.workspaces.session.row.action',
-          id: 'dsh-session-delete.delete',
-          order: 300,
-          label: () => t('action.delete'),
-          locale: NS,
-        }, DeleteRowButton))
+        ctx.slots.inject('sidebar.workspaces.session.row.action', () =>
+          ctx.slots.register(
+            {
+              name: 'sidebar.workspaces.session.row.action',
+              id: 'dsh-session-delete.delete',
+              order: 300,
+              label: () => t('action.delete'),
+              locale: NS,
+            },
+            DeleteRowButton,
+          ),
+        )
 
-        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
-          name: 'shell.overlay',
-          id: 'dsh-session-delete.dialog',
-        }, DeleteSessionDialog))
+        ctx.slots.inject('shell.overlay', () =>
+          ctx.slots.register(
+            {
+              name: 'shell.overlay',
+              id: 'dsh-session-delete.dialog',
+            },
+            DeleteSessionDialog,
+          ),
+        )
 
-        ctx.effect(() => ctx.contextMenus.register({
-          id: 'dsh-session-delete.delete',
-          target: 'session',
-          order: 700,
-          observe: () => [ctx.locale, ctx.sessions.list],
-          resolve: (target) => {
-            const summary = ctx.sessions.list.getSnapshot().byId[target.sessionId]
-            if (summary && summary.origin === 'subagent') return []
-            return [{
-              id: 'delete',
-              label: t('menu.delete'),
-              icon: { key: 'dsh-session-delete.trash' },
-              danger: true,
-              afterContent: true,
-              separatorBefore: true,
-              run: () => { requestDelete(target.sessionId, target.displayTitle) },
-            }]
-          },
-        }), 'dsh-session-delete: Session context menu')
+        ctx.effect(
+          () =>
+            ctx.contextMenus.register({
+              id: 'dsh-session-delete.delete',
+              target: 'session',
+              order: 700,
+              observe: () => [ctx.locale, ctx.sessions.list],
+              resolve: (target) => {
+                const summary = ctx.sessions.list.getSnapshot().byId[target.sessionId]
+                if (summary && summary.origin === 'subagent') return []
+                return [
+                  {
+                    id: 'delete',
+                    label: t('menu.delete'),
+                    icon: { key: 'dsh-session-delete.trash' },
+                    danger: true,
+                    afterContent: true,
+                    separatorBefore: true,
+                    run: () => {
+                      requestDelete(target.sessionId, target.displayTitle)
+                    },
+                  },
+                ]
+              },
+            }),
+          'dsh-session-delete: Session context menu',
+        )
       },
     }
   },

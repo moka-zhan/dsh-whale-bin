@@ -4,11 +4,13 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2669b5"></a>
-  <img alt="main 1.1.0-rc.6" src="https://img.shields.io/badge/main-1.1.0--rc.6-2669b5">
+  <img alt="main 1.1.0" src="https://img.shields.io/badge/main-1.1.0-2669b5">
   <img alt="Harness 0.3.0-rc.4" src="https://img.shields.io/badge/Harness-0.3.0--rc.4-118572">
 </p>
 
-# Drag a chat away. Double-click the whale to find it again.
+# Whale Bin · 小鲸鱼回收站
+
+Drag a chat onto the whale. Double-click to find it again.
 
 Whale Bin adds a local recycle bin to DeepSeek Harness. Browse archived and deleted conversations in one place. This unofficial community plugin targets the default JSONL backend.
 
@@ -24,9 +26,13 @@ Whale Bin adds a local recycle bin to DeepSeek Harness. Browse archived and dele
 | Select 批量 in the workspace header | Select chats, then click a row’s trash icon to review the list or drag a selected row to the whale. |
 | Right-click the whale | Change its size, direction and notifications. Drag the whale to reposition it. |
 
-## Check for updates
+## Upgrade to v1.1.0
 
-Open the enabled plugin’s details and select **检查更新** beside Uninstall. No market plugin is required. This reads `update.json` directly from GitHub main, including release candidates. For newer versions it resolves the Git commit and checks its manifest, package name, version and package.json hash. For installations pinned to a full Git commit, compatible hosts can show **立即更新**. Back up first and finish running tasks. The host may remove and reinstall the plugin during the update. Restart and verify the version. If unsupported, copy the displayed URL and reinstall manually. GitHub access is required.
+If you have `1.1.0-rc.6`, check for updates without uninstalling. New users can [install from GitHub](#install-from-github).
+
+Open the enabled plugin’s details and select **检查更新** beside Uninstall. No market plugin is required. This reads `update.json` directly from GitHub main, including release candidates. For newer versions it resolves the Git commit and checks its manifest, package name, version and package.json hash.
+
+For installations pinned to a full Git commit, compatible hosts can show **立即更新**. Back up first and finish running tasks. The host may remove and reinstall the plugin during the update. Keep Harness open while the whale disappears. Once it returns, restart Harness and verify the version. If unsupported, copy the displayed URL and reinstall manually. GitHub access is required.
 
 ## Optional trash cleanup
 
