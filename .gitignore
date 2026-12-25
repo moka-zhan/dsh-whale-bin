@@ -1,0 +1,10 @@
+node_modules/
+.dsh/
+.env*
+*.log
+*.pem
+*.key
+*.zip
+sessions/
+session-delete-trash/
+*.jsonl

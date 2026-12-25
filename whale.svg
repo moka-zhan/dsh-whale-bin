@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 225" aria-hidden="true">
+<defs>
+<linearGradient id="seaBlue" x1=".25" y1="0" x2=".8" y2="1"><stop stop-color="#759ed7"/><stop offset=".8" stop-color="#527fbe"/><stop offset="1" stop-color="#466caf"/></linearGradient>
+<clipPath id="lip"><path id="cut"/></clipPath>
+<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch" result="texture"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<path id="shape" d="M62 135C74 151 93 153 107 127C132 78 158 58 203 56C249 54 286 85 290 125C292 151 262 181 230 195C179 217 123 214 82 190Q55 176 43 145"/>
+</defs>
+<g stroke="#213c62" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+<g id="tail"><path fill="#7097cc" d="M69 149Q59 142 64 132Q92 114 76 86C72 79 69 86 63 93Q52 104 50 112Q37 102 15 102Q5 102 12 115Q24 142 44 145L51 156"/><path d="M19 108Q34 108 43 115M72 93L65 102" fill="none" stroke="#abcbef" stroke-width="3"/></g>
+<use href="#shape" fill="url(#seaBlue)"/><use href="#shape" filter="url(#paper)" opacity=".13" stroke="none"/>
+<path fill="none" stroke="#b6d9f7" stroke-width="4" d="M147 85Q170 63 203 64M215 65l6 1"/>
+<path fill="#f7faf8" d="M119 201C159 191 194 148 225 132Q266 109 290 125C292 151 262 181 230 195C197 210 155 215 119 201Z"/>
+<path fill="none" stroke-width="2.7" d="M134 205Q175 192 214 141M151 208Q193 191 229 133M169 209Q217 184 243 127M188 208Q236 181 255 123M207 204Q250 179 266 122M228 195Q269 166 277 123M251 182Q279 155 285 125"/>
+<path id="fin" d="M171 158Q155 181 85 193C67 196 78 209 96 210Q153 214 191 170" fill="#608bc6"/>
+<path d="M91 201Q124 201 147 190" fill="none" stroke="#91b2dc" stroke-width="3"/>
+<g id="spray" stroke="#4077ae" stroke-width="2" fill="#69afe4">
+<path d="M190 45C189 32 174 24 180 14C186 4 203 9 198 22Q193 33 190 45Z"/>
+<path d="M178 46Q171 25 158 29C147 33 152 45 161 44Q169 42 178 46Z"/>
+<path d="M200 45Q208 25 219 27C232 32 223 41 216 40Q207 40 200 45Z"/></g>
+<g id="eyes" fill="#112842" stroke="none" transform="translate(0 0)">
+<g transform="rotate(-16 225 118)"><ellipse cx="193" cy="121" rx="5.9" ry="8.4"/><ellipse cx="258" cy="119" rx="5.7" ry="8.3"/><circle cx="191" cy="118" r="1.8" fill="white"/><circle cx="256" cy="116" r="1.8" fill="white"/></g></g>
+<g fill="#f8acaa" opacity=".83" stroke="none"><ellipse cx="178" cy="142" rx="9" ry="4" transform="rotate(-18 178 142)"/><ellipse cx="274" cy="113" rx="7" ry="3.6" transform="rotate(-14 274 113)"/></g>
+<path id="mouth" fill="#1a3154"/><ellipse cx="250" cy="174" rx="36" ry="18" fill="#fa9199" stroke="none" clip-path="url(#lip)"/>
+</g></svg>
