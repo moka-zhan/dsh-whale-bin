@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Delete conversation",
+    "description": "Move local DSH sessions to trash, restore them or permanently delete selected trash entries."
+  }
+}
