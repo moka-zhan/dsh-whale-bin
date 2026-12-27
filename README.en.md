@@ -4,13 +4,17 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2669b5"></a>
-  <img alt="main 1.1.1" src="https://img.shields.io/badge/main-1.1.1-2669b5">
+  <a href="https://github.com/moka-zhan/dsh-whale-bin/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/moka-zhan/dsh-whale-bin?label=release"></a>
+  <a href="https://github.com/moka-zhan/dsh-whale-bin/actions/workflows/compat.yml"><img alt="Compatibility checks" src="https://github.com/moka-zhan/dsh-whale-bin/actions/workflows/compat.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/moka-zhan/dsh-whale-bin/releases"><img alt="Release asset downloads" src="https://img.shields.io/github/downloads/moka-zhan/dsh-whale-bin/total?label=downloads"></a>
   <img alt="Harness 0.3 / 0.4" src="https://img.shields.io/badge/Harness-0.3%20%7C%200.4-118572">
 </p>
 
 # Whale Bin · 小鲸鱼回收站
 
 Drag a chat onto the whale. Double-click to find it again.
+
+[Install](#install-from-github) · [Latest release and offline package](https://github.com/moka-zhan/dsh-whale-bin/releases/latest) · [Changelog](./CHANGELOG.md) · [Bugs and ideas](https://github.com/moka-zhan/dsh-whale-bin/issues/new/choose)
 
 Whale Bin adds a local recycle bin to DeepSeek Harness. Browse archived and deleted conversations in one place. This unofficial community plugin targets the default JSONL backend.
 

@@ -4,13 +4,17 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2669b5"></a>
-  <img alt="main 1.1.1" src="https://img.shields.io/badge/main-1.1.1-2669b5">
+  <a href="https://github.com/moka-zhan/dsh-whale-bin/releases/latest"><img alt="最新正式版" src="https://img.shields.io/github/v/release/moka-zhan/dsh-whale-bin?label=release"></a>
+  <a href="https://github.com/moka-zhan/dsh-whale-bin/actions/workflows/compat.yml"><img alt="兼容性检查" src="https://github.com/moka-zhan/dsh-whale-bin/actions/workflows/compat.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/moka-zhan/dsh-whale-bin/releases"><img alt="发布附件下载次数" src="https://img.shields.io/github/downloads/moka-zhan/dsh-whale-bin/total?label=downloads"></a>
   <img alt="Harness 0.3 / 0.4" src="https://img.shields.io/badge/Harness-0.3%20%7C%200.4-118572">
 </p>
 
 # 小鲸鱼回收站 · Whale Bin
 
 把对话拖给鲸鱼，想找回时双击它。
+
+[安装](#从-github-安装) · [正式版与离线包](https://github.com/moka-zhan/dsh-whale-bin/releases/latest) · [更新日志](./CHANGELOG.md) · [报告问题 / 建议](https://github.com/moka-zhan/dsh-whale-bin/issues/new/choose)
 
 小鲸鱼回收站为 DeepSeek Harness 添加了一个本地回收站。双击小鲸鱼，就能在同一个窗口里管理已归档和已删除的对话。这是一个非官方社区插件，适用于默认 JSONL 存储。
 

@@ -1,5 +1,8 @@
 name: Publish reviewed GitHub release
 on:
+  push:
+    branches: [main]
+    paths: ['.github/releases/v1.1.1.md']
   workflow_dispatch:
     inputs:
       tag:
@@ -10,7 +13,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.before == '6252674cacfc3fa376dc18d0b59226e7446ab1a8')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,7 +25,7 @@ jobs:
           node-version: 24
       - name: Verify version, upstream, tests and hashes
         env:
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ inputs.tag || 'v1.1.1' }}
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$TAG" = "v$(node -p "require('./package.json').version")"
@@ -39,12 +42,29 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Create a new tag and release without replacing an existing tag
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Publish a verified plugin archive without moving tags
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ inputs.tag || 'v1.1.1' }}
         run: |
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
-          gh release create "$TAG" --verify-tag --generate-notes --title "小鲸鱼回收站 $TAG"
+          ref="$GITHUB_SHA"
+          if [ "$TAG" = v1.1.1 ]; then
+            ref=0f1b08d1a3f7601d1643021987c646f298953756
+            test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$ref"
+            git diff --exit-code "$ref" HEAD -- package.json index.js client.js cordis.patch.yml locale icon.svg whale.svg session-delete.test.mjs
+          fi
+          file="dsh-whale-bin-${TAG#v}.tgz"
+          git archive --format=tar.gz --prefix=package/ -o "$file" "$ref" -- package.json index.js client.js cordis.patch.yml locale/en.json locale/zh.json icon.svg whale.svg LICENSE README.md session-delete.test.mjs
+          sha256sum "$file" > SHA256SUMS
+          if [ "$TAG" != v1.1.1 ]; then
+            gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+          fi
+          notes=(--generate-notes)
+          if [ -f ".github/releases/$TAG.md" ]; then notes=(--notes-file ".github/releases/$TAG.md"); fi
+          gh release create "$TAG" --verify-tag "${notes[@]}" --title "小鲸鱼回收站 $TAG" "$file" SHA256SUMS

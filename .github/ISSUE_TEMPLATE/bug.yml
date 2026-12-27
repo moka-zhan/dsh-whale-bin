@@ -1,0 +1,28 @@
+name: 故障反馈 · Bug report
+description: 无法安装、回收、恢复或更新 / Installation, trash, restore or update problems
+title: '[Bug] '
+body:
+  - type: markdown
+    attributes:
+      value: '这里是公开页面，请勿上传聊天记录、完整日志、密钥或个人路径。若恢复失败，请停止清理并先备份。Never post private data.'
+  - type: input
+    id: environment
+    attributes:
+      label: 系统、DSH 和插件版本 / OS and versions
+      placeholder: Windows 11 · DSH 0.4.0-rc.1 · Whale Bin 1.1.1
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 安装来源及复现步骤 / Source and steps
+      description: 请用临时对话复现，不要删除重要数据。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际结果 / Expected and actual result
+      description: 可提供去除敏感信息后的报错文字。
+    validations:
+      required: true

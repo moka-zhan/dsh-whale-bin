@@ -1,0 +1,18 @@
+name: 功能建议 · Feature request
+description: 分享使用场景和改进建议 / Suggest a change
+title: '[Idea] '
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 你遇到的困难 / What is difficult today?
+      description: 请勿粘贴真实会话或个人信息。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 希望如何改进 / Proposed behavior
+      description: 若与批量操作有关，请说明应如何避免误删。
+    validations:
+      required: true
