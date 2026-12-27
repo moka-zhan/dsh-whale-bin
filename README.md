@@ -29,6 +29,12 @@
 
 归档中的永久删除先移入回收站，再清除对应记录。
 
+## 兼容性检测与维护
+
+[查看 GitHub Actions](https://github.com/moka-zhan/dsh-whale-bin/actions/workflows/compat.yml) · [维护和发布步骤](.github/MAINTAINING.md)
+
+每天检查 DSH 正式版和候选版中版本号较高的一版。自动检查只能发现部分接口变化，不能代替真实的恢复测试，也不会自动升级你电脑上的插件。请使用本仓库的 GitHub 安装地址，npm 上的同名包并非本仓库的发布渠道。
+
 ## 升级到 v1.1.1
 
 支持 DSH `^0.3.0-rc.4` 或 `^0.4.0-rc.1`。新移入的对话优先按工作区 ID 恢复；旧记录只在目录唯一匹配时自动关联。

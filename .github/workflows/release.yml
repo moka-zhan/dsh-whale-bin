@@ -1,0 +1,50 @@
+name: Publish reviewed GitHub release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '确认已用临时对话实测，输入 main 当前插件版本（例如 v1.1.1）'
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify version, upstream, tests and hashes
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$TAG" = "v$(node -p "require('./package.json').version")"
+          grep -Fq "const CURRENT_VERSION = '${TAG#v}'" index.js
+          grep -Fq "const currentVersion = '${TAG#v}'" client.js
+          python3 .github/check-dsh.py --version "$(cat .github/dsh-version)"
+          node --check client.js
+          node --test session-delete.test.mjs
+          node refresh-manifest.mjs
+          git diff --exit-code -- update.json
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create a new tag and release without replacing an existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+          gh release create "$TAG" --verify-tag --generate-notes --title "小鲸鱼回收站 $TAG"

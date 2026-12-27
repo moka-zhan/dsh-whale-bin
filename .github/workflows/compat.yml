@@ -1,0 +1,83 @@
+name: DSH compatibility
+on:
+  schedule:
+    - cron: '19 2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: compat-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.scan.outputs.version }}
+      newer: ${{ steps.scan.outputs.newer }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: scan
+        if: github.event_name != 'pull_request'
+        run: python3 .github/check-dsh.py
+      - run: |
+          node --check client.js
+          node --test session-delete.test.mjs
+          node refresh-manifest.mjs
+          git diff --exit-code -- update.json
+  propose:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.test.outputs.newer == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      VERSION: ${{ needs.test.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare a review branch, never overwrite existing work
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="compat/dsh-$VERSION"
+          if [ -n "$(gh pr list --head "$branch" --base main --state all --json number --jq '.[0].number // empty')" ]; then exit 0; fi
+          if ! git ls-remote --exit-code --heads origin "refs/heads/$branch"; then
+            python3 .github/check-dsh.py --version "$VERSION" --prepare
+            node refresh-manifest.mjs
+            node --test session-delete.test.mjs
+            git switch -c "$branch"
+            git add .github/dsh-version package.json update.json
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Review DSH $VERSION compatibility"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          gh pr create --draft --base main --head "$branch" --title "适配检查：DSH $VERSION" --body '仅完成静态接口检查与模拟测试。请在隔离环境验证临时会话的移入、重启、恢复、工作区归属和更新检查。若修改了兼容范围，合并前请同步插件版本、测试和更新清单，勿直接发布。'
+  notify:
+    needs: [test, propose]
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (needs.test.result == 'failure' || needs.propose.result == 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.test.outputs.version }}
+        run: |
+          title="DSH 检查需要处理：${VERSION:-版本查询失败}"
+          existing=$(gh issue list --state open --search "in:title $title" --json title --jq '.[].title')
+          if ! grep -Fxq "$title" <<< "$existing"; then
+            gh issue create --title "$title" --body "请检查网络、接口、测试或创建 PR 权限；如已有 compat/dsh-$VERSION 分支可手动开 PR。日志：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
