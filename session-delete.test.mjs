@@ -208,6 +208,12 @@ for (const mode of [
         : undefined
     }
     let route
+    const attached = []
+    const spaces = ['a', 'b'].map((id) => ({
+      id, defaultEnvironmentId: id, sessionIds: id === 'b' ? ['parent'] : [],
+      async detachSession(s) { this.sessionIds = this.sessionIds.filter((x) => x !== s) },
+      async attachSession(s) { attached.push([id, s]) },
+    }))
     function boot() {
       apply({
         effect: (f) => f(),
@@ -216,7 +222,7 @@ for (const mode of [
         agents: new Map(),
         sessionPersistence: { stat, list: () => ['parent', 'child', 'other'].map(stat).filter(Boolean) },
         waterfall: async (_, x) => (mode === 'busy' && x.sessionId === 'child' ? [{ kind: 'job' }] : []),
-        workspaceRegistry: { list: () => [], async unpinSession() {}, async unarchiveSession() {} },
+        workspaceRegistry: { list: () => spaces, environments: { mainDirectory: () => base }, async unpinSession() {}, async unarchiveSession() {} },
         get: () => ({ table: { delete: async () => {} } }),
         emit() {},
       })
@@ -296,6 +302,7 @@ for (const mode of [
       assert.ok(!stat('parent') && !stat('child') && stat('other'))
     } else {
       assert.ok((await call({ action: 'restore', key })).ok)
+      assert.deepEqual(attached, [['b', 'parent']])
       for (const id of ['parent', 'child', 'other']) assert.equal(readFileSync(path(id), 'utf8'), id)
     }
     assert.equal((await call({ action: 'list' })).value.length, 0)
@@ -320,7 +327,7 @@ test('无市场 · 直接读取清单并核对固定提交和包身份', async (
   })
   const sha = 'a'.repeat(40),
     raw = 'https://raw.githubusercontent.com/moka-zhan/dsh-whale-bin/'
-  let version = '1.1.1',
+  let version = '1.1.2',
     name = 'dsh-session-delete',
     bad = false,
     refs = true,
@@ -356,7 +363,7 @@ test('无市场 · 直接读取清单并核对固定提交和包身份', async (
   version = '1.1.0-rc.1'
   assert.equal((await check()).value.newer, false)
   assert.equal(calls, 1)
-  version = '1.1.0'
+  version = '1.1.1'
   assert.equal((await check()).value.newer, false)
   assert.equal(calls, 2)
 })

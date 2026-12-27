@@ -4,8 +4,8 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2669b5"></a>
-  <img alt="main 1.1.0" src="https://img.shields.io/badge/main-1.1.0-2669b5">
-  <img alt="Harness 0.3.0-rc.4" src="https://img.shields.io/badge/Harness-0.3.0--rc.4-118572">
+  <img alt="main 1.1.1" src="https://img.shields.io/badge/main-1.1.1-2669b5">
+  <img alt="Harness 0.3 / 0.4" src="https://img.shields.io/badge/Harness-0.3%20%7C%200.4-118572">
 </p>
 
 # Whale Bin · 小鲸鱼回收站
@@ -26,9 +26,9 @@ Whale Bin adds a local recycle bin to DeepSeek Harness. Browse archived and dele
 | Select 批量 in the workspace header | Select chats, then click a row’s trash icon to review the list or drag a selected row to the whale. |
 | Right-click the whale | Change its size, direction and notifications. Drag the whale to reposition it. |
 
-## Upgrade to v1.1.0
+## Upgrade to v1.1.1
 
-If you have `1.1.0-rc.6`, check for updates without uninstalling. New users can [install from GitHub](#install-from-github).
+Supports DSH `^0.3.0-rc.4` or `^0.4.0-rc.1`. Restore uses the original workspace ID when saved; legacy entries require a unique directory match. If DSH blocks the old plugin, its updater cannot run. Back up first and [install from GitHub](#install-from-github) using `https://github.com/moka-zhan/dsh-whale-bin#v1.1.1`. Tags do not follow main automatically. Update the plugin before upgrading DSH when possible.
 
 Open the enabled plugin’s details and select **检查更新** beside Uninstall. No market plugin is required. This reads `update.json` directly from GitHub main, including release candidates. For newer versions it resolves the Git commit and checks its manifest, package name, version and package.json hash.
 

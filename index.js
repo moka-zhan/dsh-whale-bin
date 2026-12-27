@@ -381,12 +381,23 @@ async function recover(ctx, key, purge, auto = false) {
   await rmdir(base)
   const warnings = []
   try {
-    const id = item.records.at(-1).id
-    const header = (await ctx.sessionPersistence.stat(id))?.header
-    if (header?.cwd) {
-      const target = ctx.workspaceRegistry.list().find((x) => x.path === header.cwd)
+    const { id, workspaceId } = item.records.at(-1)
+    const registry = ctx.workspaceRegistry
+    const workspaces = registry.list()
+    if (workspaceId) {
+      const target = workspaces.find((w) => w.id === workspaceId)
       if (target) await target.attachSession(id)
       else warnings.push('workspace-missing')
+    } else if (workspaceId === undefined) {
+      // Old entries have no owner ID. Never guess between shared directories.
+      const cwd = (await ctx.sessionPersistence.stat(id))?.header?.cwd
+      if (cwd) {
+        const matches = workspaces.filter((w) =>
+          (w.defaultEnvironmentId ? registry.environments.mainDirectory(w.defaultEnvironmentId) : w.path) === cwd,
+        )
+        if (matches.length === 1) await matches[0].attachSession(id)
+        else warnings.push('workspace-missing')
+      }
     }
   } catch {
     warnings.push('workspace-attach')
@@ -396,6 +407,8 @@ async function recover(ctx, key, purge, auto = false) {
 
 async function removePlan(ctx, plan, title) {
   const backend = ctx.sessionPersistence
+  // Capture membership before moving files: DSH filters sessionIds by its index.
+  const ownerId = ctx.workspaceRegistry.list().find((w) => w.sessionIds?.includes(plan.at(-1).id))?.id
   const locks = []
   try {
     for (const item of plan) {
@@ -409,7 +422,7 @@ async function removePlan(ctx, plan, title) {
       const current = await backend.stat(item.id)
       check(current && current.revision === item.revision && path.dirname(current.location.path) === item.dir)
     }
-    return await stageAndRemove(ctx, plan, title)
+    return await stageAndRemove(ctx, plan, title, ownerId)
   } finally {
     for (const lock of locks.reverse()) {
       try {
@@ -421,7 +434,7 @@ async function removePlan(ctx, plan, title) {
   }
 }
 
-async function stageAndRemove(ctx, plan, title) {
+async function stageAndRemove(ctx, plan, title, ownerId) {
   const bin = binRoot()
   if (await missing(bin)) await mkdir(bin, { mode: 0o700 })
   await directory(bin)
@@ -447,6 +460,7 @@ async function stageAndRemove(ctx, plan, title) {
     }
     for (const { dir } of moved) check(await missing(dir))
     const records = plan.map(({ id, root, dir }) => ({ id, project: path.relative(root, path.dirname(dir)) }))
+    if (ownerId || ctx.workspaceRegistry.environments) records.at(-1).workspaceId = ownerId ?? null
     await writeFile(
       path.join(stage, 'record.tmp'),
       JSON.stringify({
@@ -772,7 +786,7 @@ async function performDelete(ctx, sessionId, title) {
 /**
  * @param {import('@deepseek-ai/cordis').Context} ctx
  */
-const CURRENT_VERSION = '1.1.0'
+const CURRENT_VERSION = '1.1.1'
 const releaseParts = (v) => {
   const m = typeof v === 'string' && /^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$/.exec(v)
   if (!m) throw Error('版本号格式无效')

@@ -4,8 +4,8 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2669b5"></a>
-  <img alt="main 1.1.0" src="https://img.shields.io/badge/main-1.1.0-2669b5">
-  <img alt="Harness 0.3.0-rc.4" src="https://img.shields.io/badge/Harness-0.3.0--rc.4-118572">
+  <img alt="main 1.1.1" src="https://img.shields.io/badge/main-1.1.1-2669b5">
+  <img alt="Harness 0.3 / 0.4" src="https://img.shields.io/badge/Harness-0.3%20%7C%200.4-118572">
 </p>
 
 # 小鲸鱼回收站 · Whale Bin
@@ -29,9 +29,11 @@
 
 归档中的永久删除先移入回收站，再清除对应记录。
 
-## 从候选版升级到正式版
+## 升级到 v1.1.1
 
-已经安装 `1.1.0-rc.6` 的用户可以直接检查更新，无需先卸载。首次使用请看[从 GitHub 安装](#从-github-安装)。
+支持 DSH `^0.3.0-rc.4` 或 `^0.4.0-rc.1`。新移入的对话优先按工作区 ID 恢复；旧记录只在目录唯一匹配时自动关联。
+
+**升级 DSH 后看不到鲸鱼？** 旧插件无法加载时也无法自行检查更新。请先备份数据，按[从 GitHub 安装](#从-github-安装)重新安装 `https://github.com/moka-zhan/dsh-whale-bin#v1.1.1`。版本标签固定本次安装，不会自动跟随主分支。以后建议在升级 DSH 前先更新插件。
 
 打开「插件 → 小鲸鱼回收站」，点击「卸载」左侧的 **检查更新**。无需安装插件市场。点击时直接读 GitHub 主分支的 `update.json`（包含候选版）。发现新版后，从 Git 读取提交号，核对该提交的清单、包名、版本和 `package.json` 校验值。
 

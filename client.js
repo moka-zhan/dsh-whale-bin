@@ -4,7 +4,7 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const ReactDOM = require('react-dom')
     const h = React.createElement
-    const currentVersion = '1.1.0'
+    const currentVersion = '1.1.1'
     const NS = 'dsh-session-delete'
     const DELETE_URL = 'api/session-delete/delete'
 
